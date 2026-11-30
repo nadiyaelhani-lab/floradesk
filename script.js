@@ -101,6 +101,44 @@ function renderInventory() {
   renderSummary();
 }
 
+function validatePlantForm(fields) {
+  const name = fields.name.trim();
+  const quantity = fields.quantity.trim();
+  const price = fields.price.trim();
+  const image = fields.image.trim();
+
+  if (!/\p{L}/u.test(name)) {
+    return 'Le nom commun doit contenir au moins une lettre.';
+  }
+
+  if (!fields.category || !fields.exposition) {
+    return 'Choisissez une catégorie et une exposition.';
+  }
+
+  if (!/^\d+$/.test(quantity) || !Number.isSafeInteger(Number(quantity))) {
+    return 'Indiquez une quantité entière et positive ou nulle.';
+  }
+
+  if (!/^\d+([.,]\d{1,2})?$/.test(price) ||
+      !Number.isSafeInteger(Math.round(Number(price.replace(',', '.')) * 100))) {
+    return 'Indiquez un prix positif ou nul, avec deux décimales au maximum.';
+  }
+
+  if (image) {
+    try {
+      const url = new URL(image);
+
+      if (!['http:', 'https:'].includes(url.protocol)) {
+        return 'L’URL de l’image doit utiliser HTTP ou HTTPS.';
+      }
+    } catch {
+      return 'Indiquez une URL d’image valide.';
+    }
+  }
+
+  return '';
+}
+
 async function loadInventory() {
   try {
     const response = await fetch('./plants.json');
