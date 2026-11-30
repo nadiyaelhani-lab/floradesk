@@ -9,6 +9,11 @@
   <header>
     <h1>FloraDesk</h1>
     <p>Gestion de pépinière</p>
+    <nav aria-label="Navigation principale">
+      <a href="#stock-title">Résumé du stock</a>
+      <a href="#weather-title">Météo</a>
+      <a href="#inventory-title">Inventaire</a>
+    </nav>
   </header>
 
   <main>
@@ -38,6 +43,102 @@
         <button type="submit" disabled>Afficher la météo</button>
       </form>
       <p id="weather-status" role="status"></p>
+    </section>
+
+    <section class="inventory" aria-labelledby="inventory-title">
+      <div class="section-heading">
+        <h2 id="inventory-title">Inventaire des plantes</h2>
+        <a class="button" href="#plant-form">Ajouter une plante</a>
+      </div>
+      <div class="filters">
+        <div>
+          <label for="search">Rechercher</label>
+          <input id="search" type="search" placeholder="Nom commun ou scientifique">
+        </div>
+        <div>
+          <label for="category-filter">Catégorie</label>
+          <select id="category-filter">
+            <option value="">Toutes les catégories</option>
+          </select>
+        </div>
+        <div>
+          <label for="sort">Trier par</label>
+          <select id="sort">
+            <option value="name-asc">Nom A–Z</option>
+            <option value="name-desc">Nom Z–A</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="quantity-asc">Stock croissant</option>
+            <option value="quantity-desc">Stock décroissant</option>
+          </select>
+        </div>
+      </div>
+      <p id="inventory-status" role="status">Aperçu de l’inventaire</p>
+      <div id="plant-list" class="plant-grid">
+        <article>
+          <h3>Menthe verte</h3>
+          <p>Aromatique</p>
+          <p>46 en stock · 15 DH</p>
+          <button type="button" disabled>Modifier</button>
+          <button type="button" disabled>Supprimer</button>
+        </article>
+        <article>
+          <h3>Basilic pourpre</h3>
+          <p>Aromatique</p>
+          <p>1 en stock · 16 DH</p>
+          <p class="badge">Stock critique</p>
+          <button type="button" disabled>Modifier</button>
+          <button type="button" disabled>Supprimer</button>
+        </article>
+        <article>
+          <h3>Monstera deliciosa</h3>
+          <p>Plante d’intérieur</p>
+          <p>30 en stock · 69,50 DH</p>
+          <button type="button" disabled>Modifier</button>
+          <button type="button" disabled>Supprimer</button>
+        </article>
+      </div>
+      <form id="plant-form" class="plant-form" aria-labelledby="form-title">
+        <h3 id="form-title">Ajouter une plante</h3>
+        <div class="form-fields">
+          <div><label for="plant-name">Nom commun</label><input id="plant-name" name="name" required></div>
+          <div><label for="scientific-name">Nom scientifique (facultatif)</label><input id="scientific-name" name="scientificName"></div>
+          <div>
+            <label for="plant-category">Catégorie</label>
+            <select id="plant-category" name="category" required>
+              <option value="">Choisir une catégorie</option>
+              <option>Aromatique</option>
+              <option>Plante d'intérieur</option>
+              <option>Arbre fruitier</option>
+              <option>Succulente</option>
+              <option>Plante ornementale</option>
+            </select>
+          </div>
+          <div>
+            <label for="exposition">Exposition</label>
+            <select id="exposition" name="exposition" required>
+              <option value="">Choisir une exposition</option>
+              <option>Plein soleil</option>
+              <option>Mi-ombre</option>
+              <option>Ombre</option>
+              <option>Lumière indirecte</option>
+            </select>
+          </div>
+          <div>
+            <label for="watering">Arrosage</label>
+            <select id="watering" name="watering">
+              <option>Modéré</option>
+              <option>Faible</option>
+              <option>Fréquent</option>
+            </select>
+          </div>
+          <div><label for="quantity">Quantité</label><input id="quantity" name="quantity" inputmode="numeric" required></div>
+          <div><label for="price">Prix unitaire (DH)</label><input id="price" name="price" inputmode="decimal" required></div>
+          <div><label for="plant-image">URL de l’image (facultatif)</label><input id="plant-image" name="image" type="url"></div>
+        </div>
+        <p id="plant-form-status" role="status"></p>
+        <button type="submit" disabled>Enregistrer</button>
+      </form>
     </section>
   </main>
   <footer>FloraDesk · Gestion de pépinière</footer>
