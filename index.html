@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FloraDesk</title>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
   <header>
@@ -74,31 +75,8 @@
           </select>
         </div>
       </div>
-      <p id="inventory-status" role="status">Aperçu de l’inventaire</p>
-      <div id="plant-list" class="plant-grid">
-        <article>
-          <h3>Menthe verte</h3>
-          <p>Aromatique</p>
-          <p>46 en stock · 15 DH</p>
-          <button type="button" disabled>Modifier</button>
-          <button type="button" disabled>Supprimer</button>
-        </article>
-        <article>
-          <h3>Basilic pourpre</h3>
-          <p>Aromatique</p>
-          <p>1 en stock · 16 DH</p>
-          <p class="badge">Stock critique</p>
-          <button type="button" disabled>Modifier</button>
-          <button type="button" disabled>Supprimer</button>
-        </article>
-        <article>
-          <h3>Monstera deliciosa</h3>
-          <p>Plante d’intérieur</p>
-          <p>30 en stock · 69,50 DH</p>
-          <button type="button" disabled>Modifier</button>
-          <button type="button" disabled>Supprimer</button>
-        </article>
-      </div>
+      <p id="inventory-status" role="status">Chargement de l’inventaire…</p>
+      <div id="plant-list" class="plant-grid"></div>
       <form id="plant-form" class="plant-form" aria-labelledby="form-title">
         <h3 id="form-title">Ajouter une plante</h3>
         <div class="form-fields">
