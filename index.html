@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FloraDesk</title>
+</head>
+<body>
+  <header>
+    <h1>FloraDesk</h1>
+    <p>Gestion de pépinière</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="stock-title">
+      <h2 id="stock-title">Résumé du stock</h2>
+      <div>
+        <div>
+          <div>Références</div>
+          <div id="reference-count">—</div>
+        </div>
+        <div>
+          <div>Unités en stock</div>
+          <div id="unit-count">—</div>
+        </div>
+        <div>
+          <div>Valeur du stock (DH)</div>
+          <div id="stock-value">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="weather-title">
+      <h2 id="weather-title">Météo de la pépinière</h2>
+      <form id="weather-form">
+        <label for="city">Ville</label>
+        <input id="city" name="city" type="text" required>
+        <button type="submit" disabled>Afficher la météo</button>
+      </form>
+      <p id="weather-status" role="status"></p>
+    </section>
+  </main>
+  <footer>FloraDesk · Gestion de pépinière</footer>
+</body>
+</html>
