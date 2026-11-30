@@ -3,6 +3,9 @@ const inventoryStatus = document.querySelector('#inventory-status');
 const referenceCount = document.querySelector('#reference-count');
 const unitCount = document.querySelector('#unit-count');
 const stockValue = document.querySelector('#stock-value');
+const searchInput = document.querySelector('#search');
+const categoryFilter = document.querySelector('#category-filter');
+const sortSelect = document.querySelector('#sort');
 
 const numberFormat = new Intl.NumberFormat('fr-MA', {
   maximumFractionDigits: 2
@@ -48,11 +51,53 @@ function renderSummary() {
   stockValue.textContent = numberFormat.format(value);
 }
 
+function normalizeSearch(value) {
+  return value.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+function visiblePlants() {
+  const query = normalizeSearch(searchInput.value.trim());
+  const category = categoryFilter.value;
+  const [field, order] = sortSelect.value.split('-');
+  const direction = order === 'desc' ? -1 : 1;
+
+  return plants.filter(plant => {
+    const names = normalizeSearch(`${plant.name} ${plant.scientificName || ''}`);
+    return names.includes(query) && (!category || plant.category === category);
+  }).sort((first, second) => {
+    const comparison = field === 'name'
+      ? first.name.localeCompare(second.name, 'fr')
+      : first[field] - second[field];
+    return direction * comparison;
+  });
+}
+
+function updateCategories() {
+  const selected = categoryFilter.value;
+  const categories = [...new Set(plants.map(plant => plant.category))].sort();
+  categoryFilter.replaceChildren(new Option('Toutes les catégories', ''));
+
+  for (const category of categories) {
+    categoryFilter.add(new Option(category, category));
+  }
+
+  if (categories.includes(selected)) {
+    categoryFilter.value = selected;
+  }
+}
+
 function renderInventory() {
-  plantList.replaceChildren(...plants.map(createPlantCard));
-  inventoryStatus.textContent = plants.length
-    ? `${plants.length} plantes`
-    : 'L’inventaire est vide.';
+  const matches = visiblePlants();
+  plantList.replaceChildren(...matches.map(createPlantCard));
+
+  if (!plants.length) {
+    inventoryStatus.textContent = 'L’inventaire est vide.';
+  } else if (!matches.length) {
+    inventoryStatus.textContent = 'Aucune plante ne correspond à votre recherche.';
+  } else {
+    inventoryStatus.textContent = `${matches.length} sur ${plants.length} plantes`;
+  }
+
   renderSummary();
 }
 
@@ -71,10 +116,25 @@ async function loadInventory() {
     }
 
     plants = data.plants;
+    inventoryLoaded = true;
+    updateCategories();
     renderInventory();
   } catch (error) {
     inventoryStatus.textContent = 'Impossible de charger l’inventaire. Rechargez la page pour réessayer.';
     console.error(error);
+  }
+}
+
+// Activer les filtres une fois les données disponibles.
+searchInput.addEventListener('input', renderLoadedInventory);
+categoryFilter.addEventListener('change', renderLoadedInventory);
+sortSelect.addEventListener('change', renderLoadedInventory);
+
+let inventoryLoaded = false;
+
+function renderLoadedInventory() {
+  if (inventoryLoaded) {
+    renderInventory();
   }
 }
 
