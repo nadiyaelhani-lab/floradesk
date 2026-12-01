@@ -402,6 +402,9 @@ addButton.addEventListener('click', () => openForm());
 cancelButton.addEventListener('click', () => plantDialog.close());
 plantDialog.addEventListener('close', clearForm);
 
+form.addEventListener('input', event => {
+  checkField(event.target);
+});
 form.addEventListener('submit', savePlant);
 
 loadPlants();
