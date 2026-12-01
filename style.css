@@ -1,10 +1,12 @@
 :root {
-  --green: #205139;
-  --ink: #183629;
-  --background: #f3f7f2;
+  --soil: #593723;
+  --ink: #352419;
+  --background: #fbf7ef;
   --white: #fff;
-  --soft-green: #e6f0e5;
-  --border: #a8bcae;
+  --sand: #f2e5d3;
+  --sun: #fff0b8;
+  --gold: #f5cd62;
+  --border: #9c7857;
 }
 
 * { box-sizing: border-box; }
@@ -19,7 +21,7 @@ body {
 
 header {
   padding: 1rem max(1rem, calc((100% - 72rem) / 2));
-  background: var(--green);
+  background: var(--soil);
   color: var(--white);
 }
 
@@ -52,6 +54,10 @@ main section, .plant-grid article {
   border-radius: 0.75rem;
 }
 
+main section[aria-labelledby="weather-title"] {
+  background: var(--sun);
+}
+
 [aria-labelledby="stock-title"] > div, .filters, .plant-grid, .form-fields {
   display: grid;
   gap: 0.75rem;
@@ -60,7 +66,7 @@ main section, .plant-grid article {
 
 [aria-labelledby="stock-title"] > div > div, .plant-form {
   padding: 0.75rem;
-  background: var(--soft-green);
+  background: var(--sand);
   border-radius: 0.5rem;
 }
 
@@ -89,7 +95,7 @@ input, select { width: 100%; min-width: 0; }
 
 .button {
   display: inline-block;
-  background: var(--green);
+  background: var(--soil);
   color: var(--white);
   text-decoration: none;
 }
@@ -102,8 +108,8 @@ form, form button, .plant-grid button, #inventory-status { margin-top: 0.75rem; 
   margin-top: 0.35rem;
   padding: 0.2rem 0.45rem;
   border-radius: 0.3rem;
-  background: #ffedc7;
-  color: #65420d;
+  background: var(--gold);
+  color: var(--ink);
   font-weight: 600;
 }
 
