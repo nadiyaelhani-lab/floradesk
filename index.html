@@ -79,14 +79,18 @@
       <div id="plant-list" class="plant-grid"></div>
       <button id="show-more" type="button" hidden>Voir plus</button>
       <dialog id="plant-dialog" aria-labelledby="form-title">
-        <form id="plant-form" class="plant-form" aria-labelledby="form-title">
+        <form id="plant-form" class="plant-form" novalidate aria-labelledby="form-title">
           <h3 id="form-title">Ajouter une plante</h3>
           <div class="form-fields">
-            <div><label for="plant-name">Nom commun</label><input id="plant-name" name="name" required></div>
+            <div>
+              <label for="plant-name">Nom commun</label>
+              <input id="plant-name" aria-describedby="plant-name-error" name="name" required>
+              <small id="plant-name-error" class="field-error" aria-live="polite"></small>
+            </div>
             <div><label for="scientific-name">Nom scientifique (facultatif)</label><input id="scientific-name" name="scientificName"></div>
             <div>
               <label for="plant-category">Catégorie</label>
-              <select id="plant-category" name="category" required>
+              <select id="plant-category" aria-describedby="plant-category-error" name="category" required>
                 <option value="">Choisir une catégorie</option>
                 <option>Aromatique</option>
                 <option>Plante d'intérieur</option>
@@ -94,16 +98,18 @@
                 <option>Succulente</option>
                 <option>Plante ornementale</option>
               </select>
+              <small id="plant-category-error" class="field-error" aria-live="polite"></small>
             </div>
             <div>
               <label for="exposition">Exposition</label>
-              <select id="exposition" name="exposition" required>
+              <select id="exposition" aria-describedby="exposition-error" name="exposition" required>
                 <option value="">Choisir une exposition</option>
                 <option>Plein soleil</option>
                 <option>Mi-ombre</option>
                 <option>Ombre</option>
                 <option>Lumière indirecte</option>
               </select>
+              <small id="exposition-error" class="field-error" aria-live="polite"></small>
             </div>
             <div>
               <label for="watering">Arrosage</label>
@@ -113,11 +119,22 @@
                 <option>Fréquent</option>
               </select>
             </div>
-            <div><label for="quantity">Quantité</label><input id="quantity" name="quantity" inputmode="numeric" required></div>
-            <div><label for="price">Prix unitaire (DH)</label><input id="price" name="price" inputmode="decimal" required></div>
-            <div><label for="plant-image">URL de l’image (facultatif)</label><input id="plant-image" name="image" type="url"></div>
+            <div>
+              <label for="quantity">Quantité</label>
+              <input id="quantity" aria-describedby="quantity-error" name="quantity" inputmode="numeric" required>
+              <small id="quantity-error" class="field-error" aria-live="polite"></small>
+            </div>
+            <div>
+              <label for="price">Prix unitaire (DH)</label>
+              <input id="price" aria-describedby="price-error" name="price" inputmode="decimal" required>
+              <small id="price-error" class="field-error" aria-live="polite"></small>
+            </div>
+            <div>
+              <label for="plant-image">URL de l’image (facultatif)</label>
+              <input id="plant-image" aria-describedby="plant-image-error" name="image" type="url">
+              <small id="plant-image-error" class="field-error" aria-live="polite"></small>
+            </div>
           </div>
-          <p id="plant-form-status" role="status"></p>
           <button type="submit" disabled>Enregistrer</button>
           <button id="cancel-form" type="button">Annuler</button>
         </form>

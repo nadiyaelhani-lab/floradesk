@@ -8,7 +8,6 @@ const categoryFilter = document.querySelector('#category-filter');
 const sortSelect = document.querySelector('#sort');
 const moreButton = document.querySelector('#show-more');
 const form = document.querySelector('#plant-form');
-const formStatus = document.querySelector('#plant-form-status');
 const saveButton = form.querySelector('button[type="submit"]');
 const formTitle = document.querySelector('#form-title');
 const plantDialog = document.querySelector('#plant-dialog');
@@ -162,42 +161,65 @@ function showPlants() {
   showTotals();
 }
 
-function validatePlant(fields) {
-  const name = fields.name.trim();
-  const quantity = fields.quantity.trim();
-  const price = fields.price.trim();
-  const image = fields.image.trim();
+function fieldError(name, text) {
+  const value = text.trim();
 
-  if (!/\p{L}/u.test(name)) {
+  if (name === 'name' && !/\p{L}/u.test(value)) {
     return 'Le nom commun doit contenir au moins une lettre.';
   }
 
-  if (!fields.category || !fields.exposition) {
-    return 'Choisissez une catégorie et une exposition.';
+  if (name === 'category' && !value) {
+    return 'Choisissez une catégorie.';
   }
 
-  if (!/^\d+$/.test(quantity) || !Number.isSafeInteger(Number(quantity))) {
+  if (name === 'exposition' && !value) {
+    return 'Choisissez une exposition.';
+  }
+
+  if (name === 'quantity' && (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)))) {
     return 'Indiquez une quantité entière et positive ou nulle.';
   }
 
-  if (!/^\d+([.,]\d{1,2})?$/.test(price) ||
-      !Number.isSafeInteger(Math.round(Number(price.replace(',', '.')) * 100))) {
-    return 'Indiquez un prix positif ou nul, avec deux décimales au maximum.';
+  if (name === 'price') {
+    const cents = Math.round(Number(value.replace(',', '.')) * 100);
+
+    if (!/^\d+([.,]\d{1,2})?$/.test(value) || !Number.isSafeInteger(cents)) {
+      return 'Indiquez un prix positif ou nul, avec deux décimales au maximum.';
+    }
   }
 
-  if (image) {
-    try {
-      const url = new URL(image);
+  if (name === 'image' && value) {
+    if (!/^https?:\/\//i.test(value)) {
+      return 'L’URL de l’image doit commencer par http:// ou https://.';
+    }
 
-      if (!['http:', 'https:'].includes(url.protocol)) {
-        return 'L’URL de l’image doit utiliser HTTP ou HTTPS.';
-      }
+    try {
+      new URL(value);
     } catch {
       return 'Indiquez une URL d’image valide.';
     }
   }
 
   return '';
+}
+
+function checkField(input) {
+  const hint = document.querySelector('#' + input.id + '-error');
+
+  if (!hint) {
+    return true;
+  }
+
+  const error = fieldError(input.name, input.value);
+  hint.textContent = error;
+
+  if (error) {
+    input.setAttribute('aria-invalid', 'true');
+    return false;
+  }
+
+  input.removeAttribute('aria-invalid');
+  return true;
 }
 
 async function loadPlants() {
@@ -254,7 +276,13 @@ function clearForm() {
   editId = null;
   form.reset();
   formTitle.textContent = 'Ajouter une plante';
-  formStatus.textContent = '';
+  for (const hint of form.querySelectorAll('.field-error')) {
+    hint.textContent = '';
+  }
+
+  for (const input of form.querySelectorAll('[aria-invalid]')) {
+    input.removeAttribute('aria-invalid');
+  }
 }
 
 function confirmDelete(plant, card, deleteButton) {
@@ -315,13 +343,20 @@ function openForm(plant) {
 function savePlant(event) {
   event.preventDefault();
 
-  const fields = Object.fromEntries(new FormData(form));
-  const error = validatePlant(fields);
+  let firstError = null;
 
-  if (error) {
-    formStatus.textContent = error;
+  for (const input of form.elements) {
+    if (!checkField(input) && !firstError) {
+      firstError = input;
+    }
+  }
+
+  if (firstError) {
+    firstError.focus();
     return;
   }
+
+  const fields = Object.fromEntries(new FormData(form));
 
   const plant = {
     id: editId ?? crypto.randomUUID(),

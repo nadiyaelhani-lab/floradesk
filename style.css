@@ -162,3 +162,8 @@ footer { padding: 1rem; text-align: center; }
 #plant-dialog::backdrop {
   background: rgb(0 0 0 / 45%);
 }
+
+.field-error {
+  display: block;
+  color: #8b3024;
+}
