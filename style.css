@@ -138,3 +138,21 @@ footer { padding: 1rem; text-align: center; }
   border-radius: 0.4rem;
   object-fit: cover;
 }
+
+#plant-dialog {
+  width: min(38rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  color: var(--ink);
+}
+
+#plant-dialog .plant-form {
+  margin: 0;
+  padding: 1rem;
+}
+
+#plant-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}

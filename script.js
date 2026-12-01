@@ -11,8 +11,9 @@ const form = document.querySelector('#plant-form');
 const formStatus = document.querySelector('#plant-form-status');
 const saveButton = form.querySelector('button[type="submit"]');
 const formTitle = document.querySelector('#form-title');
-const cancelButton = document.querySelector('#cancel-edit');
-const addLink = document.querySelector('a[href="#plant-form"]');
+const plantDialog = document.querySelector('#plant-dialog');
+const cancelButton = document.querySelector('#cancel-form');
+const addButton = document.querySelector('#add-plant');
 
 const numberFormat = new Intl.NumberFormat('fr-MA', {
   maximumFractionDigits: 2
@@ -61,7 +62,7 @@ function makeCard(plant) {
   const editButton = makeText('button', 'Modifier');
   editButton.type = 'button';
   editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
-  editButton.addEventListener('click', () => editPlant(plant));
+  editButton.addEventListener('click', () => openPlantForm(plant));
   const deleteButton = makeText('button', 'Supprimer');
   deleteButton.type = 'button';
   deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
@@ -239,7 +240,6 @@ function clearForm() {
   editId = null;
   form.reset();
   formTitle.textContent = 'Ajouter une plante';
-  cancelButton.hidden = true;
   formStatus.textContent = '';
 }
 
@@ -280,31 +280,27 @@ function removePlant(plant) {
   searchInput.focus();
 }
 
-function editPlant(plant) {
-  editId = plant.id;
+function openPlantForm(plant) {
+  clearForm();
 
-  for (const input of form.elements) {
-    if (input.name) {
-      input.value = plant[input.name] ?? '';
+  if (plant) {
+    editId = plant.id;
+    formTitle.textContent = `Modifier ${plant.name}`;
+
+    for (const input of form.elements) {
+      if (input.name) {
+        input.value = plant[input.name] ?? '';
+      }
     }
   }
 
-  formTitle.textContent = `Modifier ${plant.name}`;
-  formStatus.textContent = '';
-  cancelButton.hidden = false;
+  plantDialog.showModal();
   form.elements.name.focus();
 }
 
-cancelButton.addEventListener('click', () => {
-  clearForm();
-  form.elements.name.focus();
-});
-
-addLink.addEventListener('click', (event) => {
-  event.preventDefault();
-  clearForm();
-  form.elements.name.focus();
-});
+addButton.addEventListener('click', () => openPlantForm());
+cancelButton.addEventListener('click', () => plantDialog.close());
+plantDialog.addEventListener('close', clearForm);
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -327,9 +323,10 @@ form.addEventListener('submit', (event) => {
     image: fields.image.trim()
   };
 
+  const isEditing = editId !== null;
   let message;
 
-  if (editId === null) {
+  if (!isEditing) {
     plants.push(plant);
     message = `${plant.name} a été ajoutée.`;
   } else {
@@ -338,10 +335,14 @@ form.addEventListener('submit', (event) => {
     message = `${plant.name} a été modifiée.`;
   }
 
-  clearForm();
+  plantDialog.close();
   fillCategories();
   showPlants();
-  formStatus.textContent = message;
+  inventoryStatus.textContent = message;
+
+  if (isEditing) {
+    searchInput.focus();
+  }
 });
 
 loadPlants();
