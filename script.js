@@ -6,36 +6,39 @@ const stockValue = document.querySelector('#stock-value');
 const searchInput = document.querySelector('#search');
 const categoryFilter = document.querySelector('#category-filter');
 const sortSelect = document.querySelector('#sort');
+const moreButton = document.querySelector('#show-more');
 
 const numberFormat = new Intl.NumberFormat('fr-MA', {
   maximumFractionDigits: 2
 });
 
+const pageSize = 12;
+let shownCount = pageSize;
 let plants = [];
 
-function plantText(tag, value) {
+function makeText(tag, value) {
   const element = document.createElement(tag);
   element.textContent = value;
   return element;
 }
 
-function createPlantCard(plant) {
+function makeCard(plant) {
   const card = document.createElement('article');
-  card.append(plantText('h3', plant.name));
+  card.append(makeText('h3', plant.name));
 
   if (plant.scientificName) {
-    card.append(plantText('p', plant.scientificName));
+    card.append(makeText('p', plant.scientificName));
   }
 
   card.append(
-    plantText('p', plant.category),
-    plantText('p', `Exposition : ${plant.exposition}`),
-    plantText('p', `Arrosage : ${plant.watering}`),
-    plantText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
+    makeText('p', plant.category),
+    makeText('p', `Exposition : ${plant.exposition}`),
+    makeText('p', `Arrosage : ${plant.watering}`),
+    makeText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
   );
 
   if (plant.quantity <= 5) {
-    const badge = plantText('p', 'Stock critique');
+    const badge = makeText('p', 'Stock critique');
     badge.className = 'badge';
     card.append(badge);
   }
@@ -43,36 +46,47 @@ function createPlantCard(plant) {
   return card;
 }
 
-function renderSummary() {
-  const quantity = plants.reduce((total, plant) => total + plant.quantity, 0);
-  const value = plants.reduce((total, plant) => total + plant.quantity * plant.price, 0);
+function showTotals() {
+  let quantity = 0;
+  let value = 0;
+
+  for (const plant of plants) {
+    quantity += plant.quantity;
+    value += plant.quantity * plant.price;
+  }
+
   referenceCount.textContent = numberFormat.format(plants.length);
   unitCount.textContent = numberFormat.format(quantity);
   stockValue.textContent = numberFormat.format(value);
 }
 
-function normalizeSearch(value) {
+function cleanText(value) {
   return value.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{M}/gu, '');
 }
 
-function visiblePlants() {
-  const query = normalizeSearch(searchInput.value.trim());
+function findPlants() {
+  const query = cleanText(searchInput.value.trim());
   const category = categoryFilter.value;
   const [field, order] = sortSelect.value.split('-');
   const direction = order === 'desc' ? -1 : 1;
 
-  return plants.filter(plant => {
-    const names = normalizeSearch(`${plant.name} ${plant.scientificName || ''}`);
+  const matches = plants.filter(plant => {
+    const names = cleanText(`${plant.name} ${plant.scientificName || ''}`);
     return names.includes(query) && (!category || plant.category === category);
-  }).sort((first, second) => {
-    const comparison = field === 'name'
-      ? first.name.localeCompare(second.name, 'fr')
-      : first[field] - second[field];
-    return direction * comparison;
   });
+
+  matches.sort((first, second) => {
+    if (field === 'name') {
+      return direction * first.name.localeCompare(second.name, 'fr');
+    }
+
+    return direction * (first[field] - second[field]);
+  });
+
+  return matches;
 }
 
-function updateCategories() {
+function fillCategories() {
   const selected = categoryFilter.value;
   const categories = [...new Set(plants.map(plant => plant.category))].sort();
   categoryFilter.replaceChildren(new Option('Toutes les catégories', ''));
@@ -86,22 +100,24 @@ function updateCategories() {
   }
 }
 
-function renderInventory() {
-  const matches = visiblePlants();
-  plantList.replaceChildren(...matches.map(createPlantCard));
+function showPlants() {
+  const matches = findPlants();
+  const shown = matches.slice(0, shownCount);
+  plantList.replaceChildren(...shown.map(makeCard));
+  moreButton.hidden = shown.length >= matches.length;
 
   if (!plants.length) {
     inventoryStatus.textContent = 'L’inventaire est vide.';
   } else if (!matches.length) {
     inventoryStatus.textContent = 'Aucune plante ne correspond à votre recherche.';
   } else {
-    inventoryStatus.textContent = `${matches.length} sur ${plants.length} plantes`;
+    inventoryStatus.textContent = `${shown.length} sur ${matches.length} résultats · ${plants.length} plantes au total`;
   }
 
-  renderSummary();
+  showTotals();
 }
 
-function validatePlantForm(fields) {
+function validatePlant(fields) {
   const name = fields.name.trim();
   const quantity = fields.quantity.trim();
   const price = fields.price.trim();
@@ -139,7 +155,7 @@ function validatePlantForm(fields) {
   return '';
 }
 
-async function loadInventory() {
+async function loadPlants() {
   try {
     const response = await fetch('./plants.json');
 
@@ -155,8 +171,8 @@ async function loadInventory() {
 
     plants = data.plants;
     inventoryLoaded = true;
-    updateCategories();
-    renderInventory();
+    fillCategories();
+    showPlants();
   } catch (error) {
     inventoryStatus.textContent = 'Impossible de charger l’inventaire. Rechargez la page pour réessayer.';
     console.error(error);
@@ -164,16 +180,29 @@ async function loadInventory() {
 }
 
 // Activer les filtres une fois les données disponibles.
-searchInput.addEventListener('input', renderLoadedInventory);
-categoryFilter.addEventListener('change', renderLoadedInventory);
-sortSelect.addEventListener('change', renderLoadedInventory);
+searchInput.addEventListener('input', refreshPlants);
+categoryFilter.addEventListener('change', refreshPlants);
+sortSelect.addEventListener('change', refreshPlants);
+
+moreButton.addEventListener('click', () => {
+  const firstNewIndex = shownCount;
+  shownCount += pageSize;
+  showPlants();
+  const heading = plantList.children[firstNewIndex]?.querySelector('h3');
+
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+});
 
 let inventoryLoaded = false;
 
-function renderLoadedInventory() {
+function refreshPlants() {
   if (inventoryLoaded) {
-    renderInventory();
+    shownCount = pageSize;
+    showPlants();
   }
 }
 
-loadInventory();
+loadPlants();
