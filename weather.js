@@ -25,6 +25,10 @@ async function getWeather(city) {
   url.searchParams.set('longitude', city.longitude);
   url.searchParams.set('current', 'temperature_2m,relative_humidity_2m,wind_speed_10m');
 
+  url.searchParams.set('daily', 'rain_sum,showers_sum');
+  url.searchParams.set('timezone', 'auto');
+  url.searchParams.set('forecast_days', '1');
+
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -32,6 +36,18 @@ async function getWeather(city) {
   }
 
   return response.json();
+}
+
+function getAdvice(rain, temperature) {
+  if (rain > 0) {
+    return 'Pluie prévue : réduisez l’arrosage extérieur.';
+  }
+
+  if (temperature >= 30) {
+    return 'Forte chaleur : surveillez l’humidité du sol.';
+  }
+
+  return 'Vérifiez l’humidité du sol avant d’arroser.';
 }
 
 async function showWeather(event) {
@@ -62,7 +78,17 @@ async function showWeather(event) {
     const data = await getWeather(city);
     const weather = data.current;
     const place = city.country ? city.name + ', ' + city.country : city.name;
-    weatherStatus.textContent = `${place} · ${weather.temperature_2m} °C · Humidité ${weather.relative_humidity_2m} % · Vent ${weather.wind_speed_10m} km/h`;
+    const rain = data.daily.rain_sum[0];
+    const showers = data.daily.showers_sum[0];
+    let rainText = 'Pluie du jour indisponible';
+    let totalRain = null;
+
+    if (Number.isFinite(rain) && Number.isFinite(showers)) {
+      totalRain = rain + showers;
+      rainText = `Pluie du jour : ${numberFormat.format(totalRain)} mm`;
+    }
+
+    weatherStatus.textContent = `${place} · ${weather.temperature_2m} °C · Humidité ${weather.relative_humidity_2m} % · Vent ${weather.wind_speed_10m} km/h · ${rainText}. ${getAdvice(totalRain, weather.temperature_2m)}`;
   } catch {
     weatherStatus.textContent = 'Impossible de charger la météo. Réessayez.';
   } finally {
