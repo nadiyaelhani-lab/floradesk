@@ -34,7 +34,6 @@ function makeCard(plant) {
   if (plant.image) {
     const image = document.createElement('img');
     image.alt = '';
-    image.loading = 'lazy';
     image.addEventListener('error', () => image.remove());
     image.src = plant.image;
     card.append(image);
@@ -66,7 +65,7 @@ function makeCard(plant) {
   const deleteButton = makeText('button', 'Supprimer');
   deleteButton.type = 'button';
   deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
-  deleteButton.addEventListener('click', () => removePlant(plant));
+  deleteButton.addEventListener('click', () => askToRemove(plant, card, deleteButton));
   card.append(editButton, deleteButton);
 
   return card;
@@ -129,7 +128,11 @@ function fillCategories() {
 function showPlants() {
   const matches = findPlants();
   const shown = matches.slice(0, shownCount);
-  plantList.replaceChildren(...shown.map(makeCard));
+  plantList.replaceChildren();
+
+  shown.forEach(plant => {
+    plantList.appendChild(makeCard(plant));
+  });
   moreButton.hidden = shown.length >= matches.length;
 
   if (!plants.length) {
@@ -240,11 +243,31 @@ function clearForm() {
   formStatus.textContent = '';
 }
 
-function removePlant(plant) {
-  if (!window.confirm(`Supprimer ${plant.name} de l’inventaire ?`)) {
-    return;
-  }
+function askToRemove(plant, card, deleteButton) {
+  const question = `Supprimer ${plant.name} de l’inventaire ?`;
+  const confirmation = document.createElement('div');
+  confirmation.setAttribute('role', 'group');
+  confirmation.setAttribute('aria-label', question);
 
+  const confirmButton = makeText('button', 'Confirmer');
+  confirmButton.type = 'button';
+  confirmButton.addEventListener('click', () => removePlant(plant));
+
+  const cancelButton = makeText('button', 'Annuler');
+  cancelButton.type = 'button';
+  cancelButton.addEventListener('click', () => {
+    confirmation.remove();
+    deleteButton.hidden = false;
+    deleteButton.focus();
+  });
+
+  confirmation.append(makeText('p', question), confirmButton, cancelButton);
+  card.append(confirmation);
+  deleteButton.hidden = true;
+  cancelButton.focus();
+}
+
+function removePlant(plant) {
   plants = plants.filter(item => item.id !== plant.id);
 
   if (editId === plant.id) {
