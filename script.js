@@ -10,6 +10,9 @@ const moreButton = document.querySelector('#show-more');
 const form = document.querySelector('#plant-form');
 const formStatus = document.querySelector('#plant-form-status');
 const saveButton = form.querySelector('button[type="submit"]');
+const formTitle = document.querySelector('#form-title');
+const cancelButton = document.querySelector('#cancel-edit');
+const addLink = document.querySelector('a[href="#plant-form"]');
 
 const numberFormat = new Intl.NumberFormat('fr-MA', {
   maximumFractionDigits: 2
@@ -18,6 +21,7 @@ const numberFormat = new Intl.NumberFormat('fr-MA', {
 const pageSize = 12;
 let shownCount = pageSize;
 let plants = [];
+let editId = null;
 
 function makeText(tag, value) {
   const element = document.createElement(tag);
@@ -54,6 +58,12 @@ function makeCard(plant) {
     badge.className = 'badge';
     card.append(badge);
   }
+
+  const editButton = makeText('button', 'Modifier');
+  editButton.type = 'button';
+  editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
+  editButton.addEventListener('click', () => editPlant(plant));
+  card.append(editButton);
 
   return card;
 }
@@ -218,6 +228,40 @@ function refreshPlants() {
   }
 }
 
+function clearForm() {
+  editId = null;
+  form.reset();
+  formTitle.textContent = 'Ajouter une plante';
+  cancelButton.hidden = true;
+  formStatus.textContent = '';
+}
+
+function editPlant(plant) {
+  editId = plant.id;
+
+  for (const input of form.elements) {
+    if (input.name) {
+      input.value = plant[input.name] ?? '';
+    }
+  }
+
+  formTitle.textContent = `Modifier ${plant.name}`;
+  formStatus.textContent = '';
+  cancelButton.hidden = false;
+  form.elements.name.focus();
+}
+
+cancelButton.addEventListener('click', () => {
+  clearForm();
+  form.elements.name.focus();
+});
+
+addLink.addEventListener('click', (event) => {
+  event.preventDefault();
+  clearForm();
+  form.elements.name.focus();
+});
+
 form.addEventListener('submit', (event) => {
   event.preventDefault();
 
@@ -230,7 +274,7 @@ form.addEventListener('submit', (event) => {
   }
 
   const plant = {
-    id: crypto.randomUUID(),
+    id: editId ?? crypto.randomUUID(),
     ...fields,
     name: fields.name.trim(),
     scientificName: fields.scientificName.trim(),
@@ -239,11 +283,21 @@ form.addEventListener('submit', (event) => {
     image: fields.image.trim()
   };
 
-  plants.push(plant);
-  form.reset();
+  let message;
+
+  if (editId === null) {
+    plants.push(plant);
+    message = `${plant.name} a été ajoutée.`;
+  } else {
+    const index = plants.findIndex(item => item.id === editId);
+    plants[index] = plant;
+    message = `${plant.name} a été modifiée.`;
+  }
+
+  clearForm();
   fillCategories();
   showPlants();
-  formStatus.textContent = `${plant.name} a été ajoutée.`;
+  formStatus.textContent = message;
 });
 
 loadPlants();
