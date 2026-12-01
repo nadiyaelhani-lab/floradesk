@@ -63,7 +63,11 @@ function makeCard(plant) {
   editButton.type = 'button';
   editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
   editButton.addEventListener('click', () => editPlant(plant));
-  card.append(editButton);
+  const deleteButton = makeText('button', 'Supprimer');
+  deleteButton.type = 'button';
+  deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
+  deleteButton.addEventListener('click', () => removePlant(plant));
+  card.append(editButton, deleteButton);
 
   return card;
 }
@@ -234,6 +238,23 @@ function clearForm() {
   formTitle.textContent = 'Ajouter une plante';
   cancelButton.hidden = true;
   formStatus.textContent = '';
+}
+
+function removePlant(plant) {
+  if (!window.confirm(`Supprimer ${plant.name} de l’inventaire ?`)) {
+    return;
+  }
+
+  plants = plants.filter(item => item.id !== plant.id);
+
+  if (editId === plant.id) {
+    clearForm();
+  }
+
+  fillCategories();
+  showPlants();
+  inventoryStatus.textContent = `${plant.name} a été supprimée. ${inventoryStatus.textContent}`;
+  searchInput.focus();
 }
 
 function editPlant(plant) {
