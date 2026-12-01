@@ -74,13 +74,8 @@ function makeCard(plant) {
 }
 
 function showTotals() {
-  let quantity = 0;
-  let value = 0;
-
-  for (const plant of plants) {
-    quantity += plant.quantity;
-    value += plant.quantity * plant.price;
-  }
+  const quantity = plants.reduce((total, plant) => total + plant.quantity, 0);
+  const value = plants.reduce((total, plant) => total + plant.quantity * plant.price, 0);
 
   referenceCount.textContent = numberFormat.format(plants.length);
   unitCount.textContent = numberFormat.format(quantity);
