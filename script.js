@@ -20,11 +20,12 @@ const numberFormat = new Intl.NumberFormat('fr-MA', {
 });
 
 const pageSize = 12;
-let shownCount = pageSize;
+let limit = pageSize;
 let plants = [];
 let editId = null;
+let plantsLoaded = false;
 
-function makeText(tag, value) {
+function createText(tag, value) {
   const element = document.createElement(tag);
   element.textContent = value;
   return element;
@@ -40,33 +41,33 @@ function makeCard(plant) {
     card.append(image);
   }
 
-  card.append(makeText('h3', plant.name));
+  card.append(createText('h3', plant.name));
 
   if (plant.scientificName) {
-    card.append(makeText('p', plant.scientificName));
+    card.append(createText('p', plant.scientificName));
   }
 
   card.append(
-    makeText('p', plant.category),
-    makeText('p', `Exposition : ${plant.exposition}`),
-    makeText('p', `Arrosage : ${plant.watering}`),
-    makeText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
+    createText('p', plant.category),
+    createText('p', `Exposition : ${plant.exposition}`),
+    createText('p', `Arrosage : ${plant.watering}`),
+    createText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
   );
 
   if (plant.quantity <= 5) {
-    const badge = makeText('p', 'Stock critique');
+    const badge = createText('p', 'Stock critique');
     badge.className = 'badge';
     card.append(badge);
   }
 
-  const editButton = makeText('button', 'Modifier');
+  const editButton = createText('button', 'Modifier');
   editButton.type = 'button';
   editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
-  editButton.addEventListener('click', () => openPlantForm(plant));
-  const deleteButton = makeText('button', 'Supprimer');
+  editButton.addEventListener('click', () => openForm(plant));
+  const deleteButton = createText('button', 'Supprimer');
   deleteButton.type = 'button';
   deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
-  deleteButton.addEventListener('click', () => askToRemove(plant, card, deleteButton));
+  deleteButton.addEventListener('click', () => confirmDelete(plant, card, deleteButton));
   card.append(editButton, deleteButton);
 
   return card;
@@ -96,12 +97,23 @@ function findPlants() {
   const [field, order] = sortSelect.value.split('-');
   const direction = order === 'desc' ? -1 : 1;
 
-  const matches = plants.filter(plant => {
-    const names = cleanText(`${plant.name} ${plant.scientificName || ''}`);
-    return names.includes(query) && (!category || plant.category === category);
-  });
+  const results = [];
 
-  matches.sort((first, second) => {
+  for (const plant of plants) {
+    const names = cleanText(plant.name + ' ' + (plant.scientificName || ''));
+
+    if (!names.includes(query)) {
+      continue;
+    }
+
+    if (category && plant.category !== category) {
+      continue;
+    }
+
+    results.push(plant);
+  }
+
+  results.sort((first, second) => {
     if (field === 'name') {
       return direction * first.name.localeCompare(second.name, 'fr');
     }
@@ -109,15 +121,22 @@ function findPlants() {
     return direction * (first[field] - second[field]);
   });
 
-  return matches;
+  return results;
 }
 
 function fillCategories() {
   const selected = categoryFilter.value;
-  const categories = [...new Set(plants.map(plant => plant.category))].sort();
+  const categories = [];
+
+  for (const plant of plants) {
+    if (!categories.includes(plant.category)) {
+      categories.push(plant.category);
+    }
+  }
+
   categoryFilter.replaceChildren(new Option('Toutes les catégories', ''));
 
-  for (const category of categories) {
+  for (const category of categories.sort()) {
     categoryFilter.add(new Option(category, category));
   }
 
@@ -127,21 +146,22 @@ function fillCategories() {
 }
 
 function showPlants() {
-  const matches = findPlants();
-  const shown = matches.slice(0, shownCount);
+  const results = findPlants();
+  const visible = results.slice(0, limit);
   plantList.replaceChildren();
 
-  shown.forEach(plant => {
+  visible.forEach(plant => {
     plantList.appendChild(makeCard(plant));
   });
-  moreButton.hidden = shown.length >= matches.length;
+  // Cacher « Voir plus » quand toutes les plantes trouvées sont affichées.
+  moreButton.hidden = limit >= results.length;
 
   if (!plants.length) {
     inventoryStatus.textContent = 'L’inventaire est vide.';
-  } else if (!matches.length) {
+  } else if (!results.length) {
     inventoryStatus.textContent = 'Aucune plante ne correspond à votre recherche.';
   } else {
-    inventoryStatus.textContent = `${shown.length} sur ${matches.length} résultats · ${plants.length} plantes au total`;
+    inventoryStatus.textContent = `${visible.length} sur ${results.length} résultats · ${plants.length} plantes au total`;
   }
 
   showTotals();
@@ -200,7 +220,7 @@ async function loadPlants() {
     }
 
     plants = data.plants;
-    inventoryLoaded = true;
+    plantsLoaded = true;
     fillCategories();
     showPlants();
     saveButton.disabled = false;
@@ -210,28 +230,27 @@ async function loadPlants() {
   }
 }
 
-// Activer les filtres une fois les données disponibles.
-searchInput.addEventListener('input', refreshPlants);
-categoryFilter.addEventListener('change', refreshPlants);
-sortSelect.addEventListener('change', refreshPlants);
-
-moreButton.addEventListener('click', () => {
-  const firstNewIndex = shownCount;
-  shownCount += pageSize;
+function showMore() {
+  const firstNewIndex = limit;
+  limit += pageSize;
   showPlants();
-  const heading = plantList.children[firstNewIndex]?.querySelector('h3');
+  const newCard = plantList.children[firstNewIndex];
+
+  if (!newCard) {
+    return;
+  }
+
+  const heading = newCard.querySelector('h3');
 
   if (heading) {
     heading.tabIndex = -1;
     heading.focus();
   }
-});
+}
 
-let inventoryLoaded = false;
-
-function refreshPlants() {
-  if (inventoryLoaded) {
-    shownCount = pageSize;
+function resetList() {
+  if (plantsLoaded) {
+    limit = pageSize;
     showPlants();
   }
 }
@@ -243,31 +262,31 @@ function clearForm() {
   formStatus.textContent = '';
 }
 
-function askToRemove(plant, card, deleteButton) {
+function confirmDelete(plant, card, deleteButton) {
   const question = `Supprimer ${plant.name} de l’inventaire ?`;
   const confirmation = document.createElement('div');
   confirmation.setAttribute('role', 'group');
   confirmation.setAttribute('aria-label', question);
 
-  const confirmButton = makeText('button', 'Confirmer');
+  const confirmButton = createText('button', 'Confirmer');
   confirmButton.type = 'button';
-  confirmButton.addEventListener('click', () => removePlant(plant));
+  confirmButton.addEventListener('click', () => deletePlant(plant));
 
-  const cancelButton = makeText('button', 'Annuler');
-  cancelButton.type = 'button';
-  cancelButton.addEventListener('click', () => {
+  const keepButton = createText('button', 'Annuler');
+  keepButton.type = 'button';
+  keepButton.addEventListener('click', () => {
     confirmation.remove();
     deleteButton.hidden = false;
     deleteButton.focus();
   });
 
-  confirmation.append(makeText('p', question), confirmButton, cancelButton);
+  confirmation.append(createText('p', question), confirmButton, keepButton);
   card.append(confirmation);
   deleteButton.hidden = true;
-  cancelButton.focus();
+  keepButton.focus();
 }
 
-function removePlant(plant) {
+function deletePlant(plant) {
   plants = plants.filter(item => item.id !== plant.id);
 
   if (editId === plant.id) {
@@ -280,7 +299,7 @@ function removePlant(plant) {
   searchInput.focus();
 }
 
-function openPlantForm(plant) {
+function openForm(plant) {
   clearForm();
 
   if (plant) {
@@ -298,11 +317,7 @@ function openPlantForm(plant) {
   form.elements.name.focus();
 }
 
-addButton.addEventListener('click', () => openPlantForm());
-cancelButton.addEventListener('click', () => plantDialog.close());
-plantDialog.addEventListener('close', clearForm);
-
-form.addEventListener('submit', (event) => {
+function savePlant(event) {
   event.preventDefault();
 
   const fields = Object.fromEntries(new FormData(form));
@@ -315,7 +330,9 @@ form.addEventListener('submit', (event) => {
 
   const plant = {
     id: editId ?? crypto.randomUUID(),
-    ...fields,
+    category: fields.category,
+    exposition: fields.exposition,
+    watering: fields.watering,
     name: fields.name.trim(),
     scientificName: fields.scientificName.trim(),
     quantity: Number(fields.quantity),
@@ -324,25 +341,37 @@ form.addEventListener('submit', (event) => {
   };
 
   const isEditing = editId !== null;
-  let message;
+  let action = 'ajoutée';
 
-  if (!isEditing) {
-    plants.push(plant);
-    message = `${plant.name} a été ajoutée.`;
-  } else {
+  if (isEditing) {
     const index = plants.findIndex(item => item.id === editId);
     plants[index] = plant;
-    message = `${plant.name} a été modifiée.`;
+    action = 'modifiée';
+  } else {
+    plants.push(plant);
   }
 
   plantDialog.close();
   fillCategories();
   showPlants();
-  inventoryStatus.textContent = message;
+  inventoryStatus.textContent = `${plant.name} a été ${action}.`;
 
   if (isEditing) {
     searchInput.focus();
   }
-});
+}
+
+// Activer les filtres une fois les données disponibles.
+searchInput.addEventListener('input', resetList);
+categoryFilter.addEventListener('change', resetList);
+sortSelect.addEventListener('change', resetList);
+
+moreButton.addEventListener('click', showMore);
+
+addButton.addEventListener('click', () => openForm());
+cancelButton.addEventListener('click', () => plantDialog.close());
+plantDialog.addEventListener('close', clearForm);
+
+form.addEventListener('submit', savePlant);
 
 loadPlants();
