@@ -27,6 +27,15 @@ function makeText(tag, value) {
 
 function makeCard(plant) {
   const card = document.createElement('article');
+  if (plant.image) {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.addEventListener('error', () => image.remove());
+    image.src = plant.image;
+    card.append(image);
+  }
+
   card.append(makeText('h3', plant.name));
 
   if (plant.scientificName) {
@@ -215,7 +224,26 @@ form.addEventListener('submit', (event) => {
   const fields = Object.fromEntries(new FormData(form));
   const error = validatePlant(fields);
 
-  formStatus.textContent = error || 'Le formulaire est valide.';
+  if (error) {
+    formStatus.textContent = error;
+    return;
+  }
+
+  const plant = {
+    id: crypto.randomUUID(),
+    ...fields,
+    name: fields.name.trim(),
+    scientificName: fields.scientificName.trim(),
+    quantity: Number(fields.quantity),
+    price: Number(fields.price.replace(',', '.')),
+    image: fields.image.trim()
+  };
+
+  plants.push(plant);
+  form.reset();
+  fillCategories();
+  showPlants();
+  formStatus.textContent = `${plant.name} a été ajoutée.`;
 });
 
 loadPlants();
