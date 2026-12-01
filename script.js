@@ -7,6 +7,9 @@ const searchInput = document.querySelector('#search');
 const categoryFilter = document.querySelector('#category-filter');
 const sortSelect = document.querySelector('#sort');
 const moreButton = document.querySelector('#show-more');
+const form = document.querySelector('#plant-form');
+const formStatus = document.querySelector('#plant-form-status');
+const saveButton = form.querySelector('button[type="submit"]');
 
 const numberFormat = new Intl.NumberFormat('fr-MA', {
   maximumFractionDigits: 2
@@ -173,6 +176,7 @@ async function loadPlants() {
     inventoryLoaded = true;
     fillCategories();
     showPlants();
+    saveButton.disabled = false;
   } catch (error) {
     inventoryStatus.textContent = 'Impossible de charger l’inventaire. Rechargez la page pour réessayer.';
     console.error(error);
@@ -204,5 +208,14 @@ function refreshPlants() {
     showPlants();
   }
 }
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const fields = Object.fromEntries(new FormData(form));
+  const error = validatePlant(fields);
+
+  formStatus.textContent = error || 'Le formulaire est valide.';
+});
 
 loadPlants();
