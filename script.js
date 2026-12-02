@@ -20,7 +20,6 @@ const numberFormat = new Intl.NumberFormat('fr-MA', {
 
 const pageSize = 12;
 let limit = pageSize;
-let plants = [];
 let editId = null;
 let plantsLoaded = false;
 
@@ -298,7 +297,7 @@ function confirmDelete(plant, card, deleteButton) {
 }
 
 function deletePlant(plant) {
-  plants = plants.filter(item => item.id !== plant.id);
+  removePlant(plant.id);
 
   if (editId === plant.id) {
     clearForm();
@@ -362,11 +361,10 @@ function savePlant(event) {
   let action = 'ajoutée';
 
   if (isEditing) {
-    const index = plants.findIndex(item => item.id === editId);
-    plants[index] = plant;
+    updatePlant(plant);
     action = 'modifiée';
   } else {
-    plants.push(plant);
+    addPlant(plant);
   }
 
   plantDialog.close();
