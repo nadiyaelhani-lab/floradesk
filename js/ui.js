@@ -1,10 +1,24 @@
+import { plants } from './state.js';
+
+const plantList = document.querySelector('#plant-list');
+const inventoryStatus = document.querySelector('#inventory-status');
+const referenceCount = document.querySelector('#reference-count');
+const unitCount = document.querySelector('#unit-count');
+const stockValue = document.querySelector('#stock-value');
+const categoryFilter = document.querySelector('#category-filter');
+const moreButton = document.querySelector('#show-more');
+
+const numberFormat = new Intl.NumberFormat('fr-MA', {
+  maximumFractionDigits: 2
+});
+
 function createText(tag, value) {
   const element = document.createElement(tag);
   element.textContent = value;
   return element;
 }
 
-function makeCard(plant) {
+function makeCard(plant, onEdit, onDelete) {
   const card = document.createElement('article');
   if (plant.image) {
     const image = document.createElement('img');
@@ -36,11 +50,11 @@ function makeCard(plant) {
   const editButton = createText('button', 'Modifier');
   editButton.type = 'button';
   editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
-  editButton.addEventListener('click', () => openForm(plant));
+  editButton.addEventListener('click', () => onEdit(plant));
   const deleteButton = createText('button', 'Supprimer');
   deleteButton.type = 'button';
   deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
-  deleteButton.addEventListener('click', () => confirmDelete(plant, card, deleteButton));
+  deleteButton.addEventListener('click', () => confirmDelete(plant, card, deleteButton, onDelete));
   card.append(editButton, deleteButton);
 
   return card;
@@ -55,7 +69,7 @@ function showTotals() {
   stockValue.textContent = numberFormat.format(value);
 }
 
-function fillCategories() {
+export function fillCategories() {
   const selected = categoryFilter.value;
   const categories = [];
 
@@ -76,13 +90,12 @@ function fillCategories() {
   }
 }
 
-function showPlants() {
-  const results = findPlants();
+export function renderPlants(results, limit, onEdit, onDelete) {
   const visible = results.slice(0, limit);
   plantList.replaceChildren();
 
   visible.forEach(plant => {
-    plantList.appendChild(makeCard(plant));
+    plantList.appendChild(makeCard(plant, onEdit, onDelete));
   });
   // Cacher « Voir plus » quand toutes les plantes trouvées sont affichées.
   moreButton.hidden = limit >= results.length;
@@ -98,7 +111,7 @@ function showPlants() {
   showTotals();
 }
 
-function confirmDelete(plant, card, deleteButton) {
+function confirmDelete(plant, card, deleteButton, onDelete) {
   const question = `Supprimer ${plant.name} de l’inventaire ?`;
   const confirmation = document.createElement('div');
   confirmation.setAttribute('role', 'group');
@@ -106,7 +119,7 @@ function confirmDelete(plant, card, deleteButton) {
 
   const confirmButton = createText('button', 'Confirmer');
   confirmButton.type = 'button';
-  confirmButton.addEventListener('click', () => deletePlant(plant));
+  confirmButton.addEventListener('click', () => onDelete(plant));
 
   const keepButton = createText('button', 'Annuler');
   keepButton.type = 'button';

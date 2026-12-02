@@ -1,8 +1,9 @@
+import { fetchPlants, findCity } from './api.js';
+import { plants, setPlants, addPlant, updatePlant, removePlant } from './state.js';
+import { fillCategories, renderPlants } from './ui.js';
+
 const plantList = document.querySelector('#plant-list');
 const inventoryStatus = document.querySelector('#inventory-status');
-const referenceCount = document.querySelector('#reference-count');
-const unitCount = document.querySelector('#unit-count');
-const stockValue = document.querySelector('#stock-value');
 const searchInput = document.querySelector('#search');
 const categoryFilter = document.querySelector('#category-filter');
 const sortSelect = document.querySelector('#sort');
@@ -13,10 +14,6 @@ const formTitle = document.querySelector('#form-title');
 const plantDialog = document.querySelector('#plant-dialog');
 const cancelButton = document.querySelector('#cancel-form');
 const addButton = document.querySelector('#add-plant');
-
-const numberFormat = new Intl.NumberFormat('fr-MA', {
-  maximumFractionDigits: 2
-});
 
 const pageSize = 12;
 let limit = pageSize;
@@ -123,7 +120,7 @@ function checkField(input) {
 
 async function loadPlants() {
   try {
-    plants = await fetchPlants();
+    setPlants(await fetchPlants());
     plantsLoaded = true;
     fillCategories();
     showPlants();
@@ -132,6 +129,10 @@ async function loadPlants() {
     inventoryStatus.textContent = 'Impossible de charger l’inventaire. Rechargez la page pour réessayer.';
     console.error(error);
   }
+}
+
+function showPlants() {
+  renderPlants(findPlants(), limit, openForm, deletePlant);
 }
 
 function showMore() {

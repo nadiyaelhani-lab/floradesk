@@ -1,4 +1,4 @@
-async function fetchPlants() {
+export async function fetchPlants() {
   const response = await fetch('./plants.json');
 
   if (!response.ok) {
@@ -14,7 +14,7 @@ async function fetchPlants() {
   return data.plants;
 }
 
-async function findCity(name) {
+export async function findCity(name) {
   const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
   url.searchParams.set('name', name);
   url.searchParams.set('language', 'fr');

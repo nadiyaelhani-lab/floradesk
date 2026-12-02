@@ -1,10 +1,14 @@
-let plants = [];
+export let plants = [];
 
-function addPlant(plant) {
+export function setPlants(list) {
+  plants = list;
+}
+
+export function addPlant(plant) {
   plants.push(plant);
 }
 
-function updatePlant(plant) {
+export function updatePlant(plant) {
   const index = plants.findIndex(item => item.id === plant.id);
 
   if (index !== -1) {
@@ -12,6 +16,6 @@ function updatePlant(plant) {
   }
 }
 
-function removePlant(id) {
+export function removePlant(id) {
   plants = plants.filter(plant => plant.id !== id);
 }
