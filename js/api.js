@@ -29,3 +29,21 @@ export async function findCity(name) {
   const data = await response.json();
   return data.results?.[0] ?? null;
 }
+
+export async function fetchWeather(city) {
+  const url = new URL('https://api.open-meteo.com/v1/forecast');
+  url.searchParams.set('latitude', city.latitude);
+  url.searchParams.set('longitude', city.longitude);
+  url.searchParams.set('current', 'temperature_2m,wind_speed_10m');
+  url.searchParams.set('daily', 'rain_sum,showers_sum');
+  url.searchParams.set('timezone', 'auto');
+  url.searchParams.set('forecast_days', '1');
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error('Prévisions indisponibles.');
+  }
+
+  return response.json();
+}

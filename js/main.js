@@ -1,4 +1,4 @@
-import { fetchPlants, findCity } from './api.js';
+import { fetchPlants, findCity, fetchWeather } from './api.js';
 import { plants, setPlants, addPlant, updatePlant, removePlant } from './state.js';
 import { fillCategories, renderPlants } from './ui.js';
 
@@ -275,7 +275,7 @@ const cityInput = document.querySelector('#city');
 const weatherStatus = document.querySelector('#weather-status');
 const weatherButton = weatherForm.querySelector('button');
 
-async function searchCity(event) {
+async function showWeather(event) {
   event.preventDefault();
 
   if (weatherButton.disabled) {
@@ -301,14 +301,25 @@ async function searchCity(event) {
     }
 
     const place = city.country ? city.name + ', ' + city.country : city.name;
-    weatherStatus.textContent = 'Ville trouvée : ' + place;
+    weatherStatus.textContent = 'Chargement de la météo…';
+    const data = await fetchWeather(city);
+    const { temperature_2m: temperature, wind_speed_10m: wind } = data.current;
+    const rain = data.daily?.rain_sum?.[0];
+    const showers = data.daily?.showers_sum?.[0];
+    let rainText = 'Pluie indisponible';
+
+    if (Number.isFinite(rain) && Number.isFinite(showers)) {
+      rainText = 'Pluie prévue : ' + (rain + showers).toLocaleString('fr-MA') + ' mm';
+    }
+
+    weatherStatus.textContent = `${place} · ${temperature} °C · Vent : ${wind} km/h · ${rainText}`;
   } catch {
-    weatherStatus.textContent = 'Impossible de rechercher la ville. Réessayez.';
+    weatherStatus.textContent = 'Impossible de charger la météo. Réessayez.';
   } finally {
     weatherButton.disabled = false;
   }
 }
 
-weatherForm.addEventListener('submit', searchCity);
+weatherForm.addEventListener('submit', showWeather);
 
 loadPlants();
