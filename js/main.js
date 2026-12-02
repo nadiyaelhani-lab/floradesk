@@ -275,6 +275,18 @@ const cityInput = document.querySelector('#city');
 const weatherStatus = document.querySelector('#weather-status');
 const weatherButton = weatherForm.querySelector('button');
 
+function wateringTip(temperature, rain) {
+  if (rain > 0) {
+    return 'Pluie prévue : réduisez l’arrosage extérieur.';
+  }
+
+  if (temperature >= 30) {
+    return 'Forte chaleur : surveillez l’humidité du sol.';
+  }
+
+  return 'Vérifiez l’humidité du sol avant d’arroser.';
+}
+
 async function showWeather(event) {
   event.preventDefault();
 
@@ -308,11 +320,16 @@ async function showWeather(event) {
     const showers = data.daily?.showers_sum?.[0];
     let rainText = 'Pluie indisponible';
 
+    let totalRain = null;
+
     if (Number.isFinite(rain) && Number.isFinite(showers)) {
-      rainText = 'Pluie prévue : ' + (rain + showers).toLocaleString('fr-MA') + ' mm';
+      totalRain = rain + showers;
+      rainText = 'Pluie prévue : ' + totalRain.toLocaleString('fr-MA') + ' mm';
     }
 
-    weatherStatus.textContent = `${place} · ${temperature} °C · Vent : ${wind} km/h · ${rainText}`;
+    const tip = wateringTip(temperature, totalRain);
+
+    weatherStatus.textContent = `${place} · ${temperature} °C · Vent : ${wind} km/h · ${rainText}. ${tip}`;
   } catch {
     weatherStatus.textContent = 'Impossible de charger la météo. Réessayez.';
   } finally {
