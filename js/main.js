@@ -269,4 +269,45 @@ form.addEventListener('input', event => {
 });
 form.addEventListener('submit', savePlant);
 
+const weatherForm = document.querySelector('#weather-form');
+const cityInput = document.querySelector('#city');
+const weatherStatus = document.querySelector('#weather-status');
+const weatherButton = weatherForm.querySelector('button');
+
+async function searchCity(event) {
+  event.preventDefault();
+
+  if (weatherButton.disabled) {
+    return;
+  }
+
+  const name = cityInput.value.trim();
+
+  if (!name) {
+    weatherStatus.textContent = 'Saisissez le nom d’une ville.';
+    return;
+  }
+
+  weatherButton.disabled = true;
+  weatherStatus.textContent = 'Recherche de la ville…';
+
+  try {
+    const city = await findCity(name);
+
+    if (!city) {
+      weatherStatus.textContent = 'Ville introuvable. Vérifiez le nom saisi.';
+      return;
+    }
+
+    const place = city.country ? city.name + ', ' + city.country : city.name;
+    weatherStatus.textContent = 'Ville trouvée : ' + place;
+  } catch {
+    weatherStatus.textContent = 'Impossible de rechercher la ville. Réessayez.';
+  } finally {
+    weatherButton.disabled = false;
+  }
+}
+
+weatherForm.addEventListener('submit', searchCity);
+
 loadPlants();

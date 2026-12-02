@@ -13,3 +13,19 @@ async function fetchPlants() {
 
   return data.plants;
 }
+
+async function findCity(name) {
+  const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
+  url.searchParams.set('name', name);
+  url.searchParams.set('language', 'fr');
+  url.searchParams.set('count', '1');
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error('Recherche de ville indisponible.');
+  }
+
+  const data = await response.json();
+  return data.results?.[0] ?? null;
+}
