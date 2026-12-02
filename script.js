@@ -224,19 +224,7 @@ function checkField(input) {
 
 async function loadPlants() {
   try {
-    const response = await fetch('./plants.json');
-
-    if (!response.ok) {
-      throw new Error('Impossible de charger plants.json.');
-    }
-
-    const data = await response.json();
-
-    if (!Array.isArray(data.plants)) {
-      throw new Error('Format de l’inventaire invalide.');
-    }
-
-    plants = data.plants;
+    plants = await fetchPlants();
     plantsLoaded = true;
     fillCategories();
     showPlants();
