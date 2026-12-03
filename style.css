@@ -103,6 +103,16 @@ input, select { width: 100%; min-width: 0; }
 button:disabled { background: var(--background); }
 form, form button, .plant-grid button, #inventory-status { margin-top: 0.75rem; }
 
+.category-tag {
+  display: table;
+  margin: 0.3rem 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.4rem;
+  background: var(--sand);
+  color: var(--soil);
+  font-size: 0.875rem;
+}
+
 .badge {
   display: table;
   margin-top: 0.35rem;

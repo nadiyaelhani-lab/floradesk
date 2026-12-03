@@ -28,9 +28,12 @@ function makeCard(plant, onEdit, onDelete) {
     card.append(image);
   }
 
+  const category = createText('p', plant.category);
+  category.className = 'category-tag';
+
   card.append(
     createText('h3', plant.name),
-    createText('p', plant.category),
+    category,
     createText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
   );
 
