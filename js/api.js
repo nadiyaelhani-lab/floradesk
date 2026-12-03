@@ -18,6 +18,7 @@ export async function findCity(name) {
   const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
   url.searchParams.set('name', name);
   url.searchParams.set('language', 'fr');
+  url.searchParams.set('countryCode', 'MA');
   url.searchParams.set('count', '1');
 
   const response = await fetch(url);
@@ -27,17 +28,15 @@ export async function findCity(name) {
   }
 
   const data = await response.json();
-  return data.results?.[0] ?? null;
+  const city = data.results?.[0];
+  return city?.country_code === 'MA' ? city : null;
 }
 
 export async function fetchWeather(city) {
   const url = new URL('https://api.open-meteo.com/v1/forecast');
   url.searchParams.set('latitude', city.latitude);
   url.searchParams.set('longitude', city.longitude);
-  url.searchParams.set('current', 'temperature_2m,wind_speed_10m');
-  url.searchParams.set('daily', 'rain_sum,showers_sum');
-  url.searchParams.set('timezone', 'auto');
-  url.searchParams.set('forecast_days', '1');
+  url.searchParams.set('current', 'temperature_2m,wind_speed_10m,precipitation');
 
   const response = await fetch(url);
 
