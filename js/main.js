@@ -301,9 +301,9 @@ const cityInput = document.querySelector('#city');
 const weatherStatus = document.querySelector('#weather-status');
 const weatherButton = weatherForm.querySelector('button');
 
-function wateringTip(temperature, rain) {
-  if (rain > 0) {
-    return 'Pluie prévue : réduisez l’arrosage extérieur.';
+function wateringTip(temperature, precipitation) {
+  if (precipitation > 0) {
+    return 'Précipitations récentes : vérifiez le sol avant d’arroser.';
   }
 
   if (temperature >= 30) {
@@ -334,28 +334,28 @@ async function showWeather(event) {
     const city = await findCity(name);
 
     if (!city) {
-      weatherStatus.textContent = 'Ville introuvable. Vérifiez le nom saisi.';
+      weatherStatus.textContent = 'Ville introuvable au Maroc. Vérifiez le nom saisi.';
       return;
     }
 
     const place = city.country ? city.name + ', ' + city.country : city.name;
     weatherStatus.textContent = 'Chargement de la météo…';
     const data = await fetchWeather(city);
-    const { temperature_2m: temperature, wind_speed_10m: wind } = data.current;
-    const rain = data.daily?.rain_sum?.[0];
-    const showers = data.daily?.showers_sum?.[0];
-    let rainText = 'Pluie indisponible';
+    const { temperature_2m: temperature, wind_speed_10m: wind, precipitation } = data.current ?? {};
 
-    let totalRain = null;
-
-    if (Number.isFinite(rain) && Number.isFinite(showers)) {
-      totalRain = rain + showers;
-      rainText = 'Pluie prévue : ' + totalRain.toLocaleString('fr-MA') + ' mm';
+    if (!Number.isFinite(temperature) || !Number.isFinite(wind)) {
+      weatherStatus.textContent = 'Température ou vent indisponible pour cette ville. Réessayez.';
+      return;
     }
 
-    const tip = wateringTip(temperature, totalRain);
+    let precipitationText = 'Précipitations indisponibles';
 
-    weatherStatus.textContent = `${place} · ${temperature} °C · Vent : ${wind} km/h · ${rainText}. ${tip}`;
+    if (Number.isFinite(precipitation)) {
+      precipitationText = 'Précipitations récentes : ' + precipitation.toLocaleString('fr-MA') + ' mm';
+    }
+
+    const tip = wateringTip(temperature, precipitation);
+    weatherStatus.textContent = `${place} · ${temperature} °C · Vent : ${wind} km/h · ${precipitationText}. ${tip}`;
   } catch {
     weatherStatus.textContent = 'Impossible de charger la météo. Réessayez.';
   } finally {
