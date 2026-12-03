@@ -2,6 +2,20 @@
 
 FloraDesk est un projet de gestion de pépinière en HTML, CSS et JavaScript natif. Le fichier `plants.json` fourni avec le brief contient l'inventaire de départ.
 
+## Lancer le projet
+
+1. Ouvrir le dossier FloraDesk dans VS Code.
+2. Ouvrir un terminal dans ce dossier et lancer ce serveur avec Python 3 :
+
+   ```bash
+   python3 -m http.server 8000 --bind 127.0.0.1
+   ```
+
+3. Ouvrir [FloraDesk dans le navigateur](http://127.0.0.1:8000).
+4. Pour arrêter le serveur, appuyer sur `Ctrl+C` dans le terminal.
+
+Le serveur permet à JavaScript de charger les modules et le fichier `plants.json`. La météo nécessite une connexion Internet.
+
 ## Étapes du projet
 
 - [ ] Créer la page responsive et accessible.
