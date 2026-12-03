@@ -341,7 +341,13 @@ async function showWeather(event) {
     const place = city.country ? city.name + ', ' + city.country : city.name;
     weatherStatus.textContent = 'Chargement de la météo…';
     const data = await fetchWeather(city);
-    const { temperature_2m: temperature, wind_speed_10m: wind } = data.current;
+    const { temperature_2m: temperature, wind_speed_10m: wind } = data.current ?? {};
+
+    if (!Number.isFinite(temperature) || !Number.isFinite(wind)) {
+      weatherStatus.textContent = 'Température ou vent indisponible pour cette ville. Réessayez.';
+      return;
+    }
+
     const rain = data.daily?.rain_sum?.[0];
     const showers = data.daily?.showers_sum?.[0];
     let rainText = 'Pluie indisponible';

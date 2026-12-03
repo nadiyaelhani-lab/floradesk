@@ -20,24 +20,9 @@ function createText(tag, value) {
 
 function makeCard(plant, onEdit, onDelete) {
   const card = document.createElement('article');
-  if (plant.image) {
-    const image = document.createElement('img');
-    image.alt = '';
-    image.addEventListener('error', () => image.remove());
-    image.src = plant.image;
-    card.append(image);
-  }
-
-  card.append(createText('h3', plant.name));
-
-  if (plant.scientificName) {
-    card.append(createText('p', plant.scientificName));
-  }
-
   card.append(
+    createText('h3', plant.name),
     createText('p', plant.category),
-    createText('p', `Exposition : ${plant.exposition}`),
-    createText('p', `Arrosage : ${plant.watering}`),
     createText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
   );
 

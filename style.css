@@ -136,15 +136,6 @@ footer { padding: 1rem; text-align: center; }
   margin-top: 0.75rem;
 }
 
-.plant-grid img {
-  display: block;
-  width: 100%;
-  height: 8rem;
-  margin-bottom: 0.5rem;
-  border-radius: 0.4rem;
-  object-fit: cover;
-}
-
 #plant-dialog {
   width: min(38rem, calc(100% - 2rem));
   max-height: calc(100% - 2rem);
