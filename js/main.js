@@ -135,6 +135,27 @@ function showPlants() {
   renderPlants(findPlants(), limit, openForm, deletePlant);
 }
 
+function showNewPlant(plant) {
+  let results = findPlants();
+  let index = results.indexOf(plant);
+
+  if (index < 0 || index >= limit) {
+    searchInput.value = plant.name;
+    categoryFilter.value = '';
+    results = findPlants();
+    index = results.indexOf(plant);
+    limit = Math.max(pageSize, index + 1);
+  }
+
+  renderPlants(results, limit, openForm, deletePlant);
+  const heading = plantList.children[index]?.querySelector('h3');
+
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+}
+
 function showMore() {
   const firstNewIndex = limit;
   limit += pageSize;
@@ -246,7 +267,12 @@ function savePlant(event) {
 
   plantDialog.close();
   fillCategories();
-  showPlants();
+  if (isEditing) {
+    showPlants();
+  } else {
+    showNewPlant(plant);
+  }
+
   inventoryStatus.textContent = `${plant.name} a été ${action}.`;
 
   if (isEditing) {
