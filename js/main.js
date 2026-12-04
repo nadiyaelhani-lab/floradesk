@@ -1,5 +1,6 @@
 import { fetchPlants, findCity, fetchWeather } from './api.js';
 import { plants, setPlants, addPlant, updatePlant, removePlant } from './state.js';
+import { readInventory, saveInventory, readSaved, saveValue } from './storage.js';
 import { fillCategories, renderPlants } from './ui.js';
 
 const plantList = document.querySelector('#plant-list');
@@ -120,7 +121,8 @@ function checkField(input) {
 
 async function loadPlants() {
   try {
-    setPlants(await fetchPlants());
+    const savedPlants = readInventory();
+    setPlants(savedPlants ?? await fetchPlants());
     plantsLoaded = true;
     fillCategories();
     showPlants();
@@ -194,6 +196,12 @@ function clearForm() {
   }
 }
 
+function saveStock() {
+  if (!saveInventory(plants)) {
+    inventoryStatus.textContent += ' Sauvegarde locale impossible sur ce navigateur.';
+  }
+}
+
 function deletePlant(plant) {
   removePlant(plant.id);
 
@@ -204,6 +212,7 @@ function deletePlant(plant) {
   fillCategories();
   showPlants();
   inventoryStatus.textContent = `${plant.name} a été supprimée. ${inventoryStatus.textContent}`;
+  saveStock();
   searchInput.focus();
 }
 
@@ -275,12 +284,13 @@ function savePlant(event) {
 
   inventoryStatus.textContent = `${plant.name} a été ${action}.`;
 
+  saveStock();
+
   if (isEditing) {
     searchInput.focus();
   }
 }
 
-// Activer les filtres une fois les données disponibles.
 searchInput.addEventListener('input', resetList);
 categoryFilter.addEventListener('change', resetList);
 sortSelect.addEventListener('change', resetList);
@@ -300,6 +310,8 @@ const weatherForm = document.querySelector('#weather-form');
 const cityInput = document.querySelector('#city');
 const weatherStatus = document.querySelector('#weather-status');
 const weatherButton = weatherForm.querySelector('button');
+
+cityInput.value = readSaved('floradesk.city') || '';
 
 function wateringTip(temperature, precipitation) {
   if (precipitation > 0) {
@@ -338,6 +350,7 @@ async function showWeather(event) {
       return;
     }
 
+    const citySaved = saveValue('floradesk.city', city.name);
     const place = city.country ? city.name + ', ' + city.country : city.name;
     weatherStatus.textContent = 'Chargement de la météo…';
     const data = await fetchWeather(city);
@@ -356,6 +369,9 @@ async function showWeather(event) {
 
     const tip = wateringTip(temperature, precipitation);
     weatherStatus.textContent = `${place} · ${temperature} °C · Vent : ${wind} km/h · ${precipitationText}. ${tip}`;
+    if (!citySaved) {
+      weatherStatus.textContent += ' La ville ne sera pas mémorisée sur ce navigateur.';
+    }
   } catch {
     weatherStatus.textContent = 'Impossible de charger la météo. Réessayez.';
   } finally {

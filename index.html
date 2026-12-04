@@ -50,7 +50,7 @@
     <section class="inventory" aria-labelledby="inventory-title">
       <div class="section-heading">
         <h2 id="inventory-title">Inventaire des plantes</h2>
-        <button id="add-plant" class="button" type="button">Ajouter une plante</button>
+        <button id="add-plant" type="button">Ajouter une plante</button>
       </div>
       <div class="filters">
         <div>
@@ -75,6 +75,8 @@
           </select>
         </div>
       </div>
+      <button id="low-stock" type="button">Stock critique</button>
+
       <p id="inventory-status" role="status">Chargement de l’inventaire…</p>
       <div id="plant-list" class="plant-grid"></div>
       <button id="show-more" type="button" hidden>Voir plus</button>
@@ -137,6 +139,7 @@
           </div>
           <button type="submit" disabled>Enregistrer</button>
           <button id="cancel-form" type="button">Annuler</button>
+  
         </form>
       </dialog>
     </section>

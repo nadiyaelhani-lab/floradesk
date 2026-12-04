@@ -18,6 +18,12 @@ function createText(tag, value) {
   return element;
 }
 
+function createButton(label) {
+  const button = createText('button', label);
+  button.type = 'button';
+  return button;
+}
+
 function makeCard(plant, onEdit, onDelete) {
   const card = document.createElement('article');
   if (plant.image) {
@@ -28,16 +34,12 @@ function makeCard(plant, onEdit, onDelete) {
     card.append(image);
   }
 
-  card.append(createText('h3', plant.name));
-
-  if (plant.scientificName) {
-    card.append(createText('p', plant.scientificName));
-  }
+  const category = createText('p', plant.category);
+  category.className = 'category-tag';
 
   card.append(
-    createText('p', plant.category),
-    createText('p', `Exposition : ${plant.exposition}`),
-    createText('p', `Arrosage : ${plant.watering}`),
+    createText('h3', plant.name),
+    category,
     createText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
   );
 
@@ -47,12 +49,10 @@ function makeCard(plant, onEdit, onDelete) {
     card.append(badge);
   }
 
-  const editButton = createText('button', 'Modifier');
-  editButton.type = 'button';
+  const editButton = createButton('Modifier');
   editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
   editButton.addEventListener('click', () => onEdit(plant));
-  const deleteButton = createText('button', 'Supprimer');
-  deleteButton.type = 'button';
+  const deleteButton = createButton('Supprimer');
   deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
   deleteButton.addEventListener('click', () => confirmDelete(plant, card, deleteButton, onDelete));
   card.append(editButton, deleteButton);
@@ -117,12 +117,10 @@ function confirmDelete(plant, card, deleteButton, onDelete) {
   confirmation.setAttribute('role', 'group');
   confirmation.setAttribute('aria-label', question);
 
-  const confirmButton = createText('button', 'Confirmer');
-  confirmButton.type = 'button';
+  const confirmButton = createButton('Confirmer');
   confirmButton.addEventListener('click', () => onDelete(plant));
 
-  const keepButton = createText('button', 'Annuler');
-  keepButton.type = 'button';
+  const keepButton = createButton('Annuler');
   keepButton.addEventListener('click', () => {
     confirmation.remove();
     deleteButton.hidden = false;
