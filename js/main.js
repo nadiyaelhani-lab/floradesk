@@ -1,5 +1,6 @@
 import { fetchPlants, findCity, fetchWeather } from './api.js';
 import { plants, setPlants, addPlant, updatePlant, removePlant } from './state.js';
+import { readInventory, saveInventory } from './storage.js';
 import { fillCategories, renderPlants } from './ui.js';
 
 const plantList = document.querySelector('#plant-list');
@@ -120,7 +121,8 @@ function checkField(input) {
 
 async function loadPlants() {
   try {
-    setPlants(await fetchPlants());
+    const savedPlants = readInventory();
+    setPlants(savedPlants ?? await fetchPlants());
     plantsLoaded = true;
     fillCategories();
     showPlants();
@@ -194,6 +196,12 @@ function clearForm() {
   }
 }
 
+function saveStock() {
+  if (!saveInventory(plants)) {
+    inventoryStatus.textContent += ' Sauvegarde locale impossible sur ce navigateur.';
+  }
+}
+
 function deletePlant(plant) {
   removePlant(plant.id);
 
@@ -204,6 +212,7 @@ function deletePlant(plant) {
   fillCategories();
   showPlants();
   inventoryStatus.textContent = `${plant.name} a été supprimée. ${inventoryStatus.textContent}`;
+  saveStock();
   searchInput.focus();
 }
 
@@ -274,6 +283,8 @@ function savePlant(event) {
   }
 
   inventoryStatus.textContent = `${plant.name} a été ${action}.`;
+
+  saveStock();
 
   if (isEditing) {
     searchInput.focus();
