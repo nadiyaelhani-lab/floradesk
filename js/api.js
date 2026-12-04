@@ -7,10 +7,6 @@ export async function fetchPlants() {
 
   const data = await response.json();
 
-  if (!Array.isArray(data.plants)) {
-    throw new Error('Format de l’inventaire invalide.');
-  }
-
   return data.plants;
 }
 

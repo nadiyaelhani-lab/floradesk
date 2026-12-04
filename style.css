@@ -81,7 +81,7 @@ label {
   font-weight: 600;
 }
 
-input, select, button, .button {
+input, select, button {
   min-height: 2.75rem;
   padding: 0.5rem 0.7rem;
   border: 1px solid var(--border);
@@ -93,7 +93,7 @@ input, select, button, .button {
 
 input, select { width: 100%; min-width: 0; }
 
-.button {
+#add-plant {
   display: inline-block;
   background: var(--soil);
   color: var(--white);

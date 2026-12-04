@@ -280,7 +280,6 @@ function savePlant(event) {
   }
 }
 
-// Activer les filtres une fois les données disponibles.
 searchInput.addEventListener('input', resetList);
 categoryFilter.addEventListener('change', resetList);
 sortSelect.addEventListener('change', resetList);
