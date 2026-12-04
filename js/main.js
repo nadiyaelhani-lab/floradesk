@@ -1,6 +1,6 @@
 import { fetchPlants, findCity, fetchWeather } from './api.js';
 import { plants, setPlants, addPlant, updatePlant, removePlant } from './state.js';
-import { readInventory, saveInventory } from './storage.js';
+import { readInventory, saveInventory, readSaved, saveValue } from './storage.js';
 import { fillCategories, renderPlants } from './ui.js';
 
 const plantList = document.querySelector('#plant-list');
@@ -311,6 +311,8 @@ const cityInput = document.querySelector('#city');
 const weatherStatus = document.querySelector('#weather-status');
 const weatherButton = weatherForm.querySelector('button');
 
+cityInput.value = readSaved('floradesk.city') || '';
+
 function wateringTip(temperature, precipitation) {
   if (precipitation > 0) {
     return 'Précipitations récentes : vérifiez le sol avant d’arroser.';
@@ -348,6 +350,7 @@ async function showWeather(event) {
       return;
     }
 
+    const citySaved = saveValue('floradesk.city', city.name);
     const place = city.country ? city.name + ', ' + city.country : city.name;
     weatherStatus.textContent = 'Chargement de la météo…';
     const data = await fetchWeather(city);
@@ -366,6 +369,9 @@ async function showWeather(event) {
 
     const tip = wateringTip(temperature, precipitation);
     weatherStatus.textContent = `${place} · ${temperature} °C · Vent : ${wind} km/h · ${precipitationText}. ${tip}`;
+    if (!citySaved) {
+      weatherStatus.textContent += ' La ville ne sera pas mémorisée sur ce navigateur.';
+    }
   } catch {
     weatherStatus.textContent = 'Impossible de charger la météo. Réessayez.';
   } finally {
