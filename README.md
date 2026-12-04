@@ -16,6 +16,15 @@ FloraDesk est un projet de gestion de pépinière en HTML, CSS et JavaScript nat
 
 Le serveur permet à JavaScript de charger les modules et le fichier `plants.json`. La météo nécessite une connexion Internet.
 
+## Vérifier la sauvegarde locale
+
+1. Ajouter une plante de test avec 12 unités à 25 DH. Recharger la page et rechercher son nom.
+2. Modifier sa quantité à 4. Recharger la page : la carte affiche 4 unités et le badge « Stock critique ».
+3. Supprimer la plante, confirmer et recharger la page. Son nom disparaît de la recherche.
+4. Rechercher la météo de Safi, puis recharger la page. Le champ Ville contient encore Safi.
+
+La sauvegarde est propre au navigateur et à l’adresse utilisée. À la première visite, le stock provient de `plants.json`.
+
 ## Étapes du projet
 
 - [ ] Créer la page responsive et accessible.
