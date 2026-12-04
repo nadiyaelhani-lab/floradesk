@@ -1,35 +1,46 @@
-# FloraDesk
+# FloraDesk V1
 
-FloraDesk est un projet de gestion de pépinière en HTML, CSS et JavaScript natif. Le fichier `plants.json` fourni avec le brief contient l'inventaire de départ.
+FloraDesk aide une pépinière à suivre son stock de plantes et à décider quand vérifier l’arrosage en fonction de la météo locale. La branche `develop` contient la version présentée au jury.
+
+[Ouvrir la démonstration en ligne](https://nadiyaelhani-lab.github.io/floradesk/) · [Consulter le tableau des user stories](https://github.com/users/nadiyaelhani-lab/projects/13)
+
+## Fonctionnalités
+
+- Consulter le nombre de références, le total des unités et la valeur du stock en dirhams. Ces trois indicateurs se mettent à jour après chaque modification.
+- Rechercher une plante par nom commun ou scientifique, filtrer par catégorie et trier par nom, prix ou quantité. Le bouton « Voir plus » affiche la suite de l’inventaire.
+- Ajouter ou modifier une plante avec le formulaire et confirmer sa suppression. Un badge « Stock critique » signale les plantes dont il reste cinq unités ou moins.
+- Rechercher une ville marocaine pour consulter sa température, le vent, les précipitations et un conseil d’arrosage.
+- Retrouver l’inventaire et la dernière ville après rechargement grâce à `localStorage`. La sauvegarde est propre au navigateur et à l’adresse utilisée.
+
+## Captures d’écran
+
+### Inventaire
+
+<img src="docs/captures/inventaire.png" alt="Inventaire de la pépinière avec le résumé du stock et les commandes de recherche" width="440">
+
+### Ajout d’une plante
+
+<img src="docs/captures/formulaire.png" alt="Formulaire d’ajout d’une plante avec ses noms commun et scientifique" width="440">
+
+## Technologies utilisées
+
+L’interface utilise HTML, CSS et JavaScript natif organisé en modules. Lors de la première visite, l’application charge les plantes depuis `plants.json` avec `fetch`. La météo provient de l’API Open-Meteo et nécessite une connexion Internet. GitHub Pages héberge la démonstration.
 
 ## Lancer le projet
 
-1. Ouvrir le dossier FloraDesk dans VS Code.
-2. Ouvrir un terminal dans ce dossier et lancer ce serveur avec Python 3 :
+Avec Git et Python 3 installés, exécuter les commandes suivantes dans un terminal.
 
-   ```bash
-   python3 -m http.server 8000 --bind 127.0.0.1
-   ```
+```bash
+git clone --branch develop https://github.com/nadiyaelhani-lab/floradesk.git
+cd floradesk
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-3. Ouvrir [FloraDesk dans le navigateur](http://127.0.0.1:8000).
-4. Pour arrêter le serveur, appuyer sur `Ctrl+C` dans le terminal.
-
-Le serveur permet à JavaScript de charger les modules et le fichier `plants.json`. La météo nécessite une connexion Internet.
+Ouvrir [FloraDesk en local](http://127.0.0.1:8000/). Pour arrêter le serveur, appuyer sur `Ctrl+C`. Dans VS Code, on peut aussi ouvrir le dossier cloné et lancer `index.html` avec l’extension Live Server.
 
 ## Vérifier la sauvegarde locale
 
-1. Ajouter une plante de test avec 12 unités à 25 DH. Recharger la page et rechercher son nom.
-2. Modifier sa quantité à 4. Recharger la page : la carte affiche 4 unités et le badge « Stock critique ».
-3. Supprimer la plante, confirmer et recharger la page. Son nom disparaît de la recherche.
-4. Rechercher la météo de Safi, puis recharger la page. Le champ Ville contient encore Safi.
-
-La sauvegarde est propre au navigateur et à l’adresse utilisée. À la première visite, le stock provient de `plants.json`.
-
-## Étapes du projet
-
-- [ ] Créer la page responsive et accessible.
-- [ ] Charger l'inventaire, afficher les indicateurs et gérer l'ajout, la modification et la suppression.
-- [ ] Ajouter la recherche, le filtre, le tri et la météo par ville avec Open-Meteo.
-- [ ] Tester les scénarios du brief et compléter le README avec les instructions de lancement et les captures d'écran.
-
-Rendu le vendredi 4 décembre 2026 avant 23 h 59. Soutenance le lundi 7 décembre 2026.
+1. Ajouter une plante de test avec 12 unités à 25 DH. Le stock augmente d’une référence, de 12 unités et de 300 DH. Recharger la page et rechercher la plante.
+2. Modifier sa quantité à 4 et recharger la page. La carte affiche 4 unités et le badge « Stock critique ».
+3. Supprimer la plante, confirmer et recharger la page. La recherche ne renvoie plus cette plante.
+4. Rechercher la météo de Safi et recharger la page. Le champ Ville contient encore Safi.
