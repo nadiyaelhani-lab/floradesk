@@ -1,7 +1,7 @@
 import { fetchPlants, findCity, fetchWeather } from './api.js';
 import { plants, setPlants, addPlant, updatePlant, removePlant } from './state.js';
 import { readInventory, saveInventory, readSaved, saveValue } from './storage.js';
-import { fillCategories, renderPlants } from './ui.js';
+import { fillCategories, afficherPlantes } from './ui.js';
 
 const plantList = document.querySelector('#plant-list');
 const inventoryStatus = document.querySelector('#inventory-status');
@@ -134,7 +134,7 @@ async function loadPlants() {
 }
 
 function showPlants() {
-  renderPlants(findPlants(), limit, openForm, deletePlant);
+  afficherPlantes(findPlants(), limit, openForm, deletePlant);
 }
 
 function showNewPlant(plant) {
@@ -149,7 +149,7 @@ function showNewPlant(plant) {
     limit = Math.max(pageSize, index + 1);
   }
 
-  renderPlants(results, limit, openForm, deletePlant);
+  afficherPlantes(results, limit, openForm, deletePlant);
   const heading = plantList.children[index]?.querySelector('h3');
 
   if (heading) {

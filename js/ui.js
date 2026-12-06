@@ -24,42 +24,6 @@ function createButton(label) {
   return button;
 }
 
-function makeCard(plant, onEdit, onDelete) {
-  const card = document.createElement('article');
-  if (plant.image) {
-    const image = document.createElement('img');
-    image.alt = '';
-    image.addEventListener('error', () => image.remove());
-    image.src = plant.image;
-    card.append(image);
-  }
-
-  const category = createText('p', plant.category);
-  category.className = 'category-tag';
-
-  card.append(
-    createText('h3', plant.name),
-    category,
-    createText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
-  );
-
-  if (plant.quantity <= 5) {
-    const badge = createText('p', 'Stock critique');
-    badge.className = 'badge';
-    card.append(badge);
-  }
-
-  const editButton = createButton('Modifier');
-  editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
-  editButton.addEventListener('click', () => onEdit(plant));
-  const deleteButton = createButton('Supprimer');
-  deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
-  deleteButton.addEventListener('click', () => confirmDelete(plant, card, deleteButton, onDelete));
-  card.append(editButton, deleteButton);
-
-  return card;
-}
-
 function showTotals() {
   const quantity = plants.reduce((total, plant) => total + plant.quantity, 0);
   const value = plants.reduce((total, plant) => total + plant.quantity * plant.price, 0);
@@ -90,12 +54,44 @@ export function fillCategories() {
   }
 }
 
-export function renderPlants(results, limit, onEdit, onDelete) {
+export function afficherPlantes(results, limit, onEdit, onDelete) {
   const visible = results.slice(0, limit);
   plantList.replaceChildren();
 
   visible.forEach(plant => {
-    plantList.appendChild(makeCard(plant, onEdit, onDelete));
+    const card = document.createElement('article');
+    if (plant.image) {
+      const image = document.createElement('img');
+      image.alt = '';
+      image.addEventListener('error', () => image.remove());
+      image.src = plant.image;
+      card.append(image);
+    }
+
+    const category = createText('p', plant.category);
+    category.className = 'category-tag';
+
+    card.append(
+      createText('h3', plant.name),
+      category,
+      createText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
+    );
+
+    if (plant.quantity <= 5) {
+      const badge = createText('p', 'Stock critique');
+      badge.className = 'badge';
+      card.append(badge);
+    }
+
+    const editButton = createButton('Modifier');
+    editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
+    editButton.addEventListener('click', () => onEdit(plant));
+    const deleteButton = createButton('Supprimer');
+    deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
+    deleteButton.addEventListener('click', () => confirmDelete(plant, card, deleteButton, onDelete));
+    card.append(editButton, deleteButton);
+
+    plantList.appendChild(card);
   });
   // Cacher « Voir plus » quand toutes les plantes trouvées sont affichées.
   moreButton.hidden = limit >= results.length;
