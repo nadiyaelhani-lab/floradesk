@@ -1,179 +1,202 @@
-:root {
-  --soil: #593723;
-  --ink: #352419;
-  --background: #fbf7ef;
-  --white: #fff;
-  --sand: #f2e5d3;
-  --sun: #fff0b8;
-  --gold: #f5cd62;
-  --border: #9c7857;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--ink);
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-}
-
-header {
-  padding: 1rem max(0.75rem, calc((100% - 78.5rem) / 2));
-  background: var(--soil);
-  color: var(--white);
-}
-
-h1, h2, h3, p { margin: 0; }
-
-nav, .section-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-nav { margin-top: 0.75rem; }
-nav a { color: inherit; }
-.section-heading { justify-content: space-between; }
-
-main {
-  max-width: 80rem;
-  margin: auto;
-  padding: 0.75rem;
+/* La grille des plantes */
+.plant-grid {
   display: grid;
-  gap: 0.75rem;
+  gap: 12px;
+  margin-top: 12px;
 }
 
-main section, .plant-grid article {
+.plant-grid article {
   min-width: 0;
-  padding: 1rem;
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-}
-
-main section[aria-labelledby="weather-title"] {
-  background: var(--sun);
-}
-
-[aria-labelledby="stock-title"] > div, .filters, .plant-grid, .form-fields {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-
-[aria-labelledby="stock-title"] > div > div, .plant-form {
-  padding: 0.75rem;
-  background: var(--sand);
-  border-radius: 0.5rem;
-}
-
-#reference-count, #unit-count, #stock-value {
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-label {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-weight: 600;
-}
-
-input, select, button {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 0.4rem;
-  background: var(--white);
-  color: var(--ink);
-  font: inherit;
-}
-
-input, select { width: 100%; min-width: 0; }
-
-#add-plant {
-  display: inline-block;
-  background: var(--soil);
-  color: var(--white);
-  text-decoration: none;
-}
-
-button:disabled { background: var(--background); }
-form, form button, .plant-grid button, #inventory-status { margin-top: 0.75rem; }
-
-.category-tag {
-  display: table;
-  margin: 0.3rem 0;
-  padding: 0.15rem 0.5rem;
-  border-radius: 0.4rem;
-  background: var(--sand);
-  color: var(--soil);
-  font-size: 0.875rem;
-}
-
-.badge {
-  display: table;
-  margin-top: 0.35rem;
-  padding: 0.2rem 0.45rem;
-  border-radius: 0.3rem;
-  background: var(--gold);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-footer { padding: 1rem; text-align: center; }
-
-@media (min-width: 768px) {
-  [aria-labelledby="stock-title"] > div, .filters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .plant-grid, .form-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  main { grid-template-columns: 3fr 2fr; align-items: start; }
-  .inventory { grid-column: 1 / -1; }
-  .plant-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-#show-more {
-  margin-top: 0.75rem;
+  padding: 16px;
+  border: 1px solid #9c7857;
+  border-radius: 10px;
+  background-color: white;
 }
 
 .plant-grid img {
   display: block;
   width: 100%;
-  height: 8rem;
-  margin-bottom: 0.5rem;
-  border-radius: 0.4rem;
+  height: 128px;
+  margin-bottom: 8px;
   object-fit: cover;
 }
 
-#plant-dialog {
-  width: min(38rem, calc(100% - 2rem));
-  max-height: calc(100% - 2rem);
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  color: var(--ink);
+.category-tag {
+  color: #593723;
+  font-weight: bold;
 }
 
-#plant-dialog .plant-form {
+.badge {
+  width: fit-content;
+  padding: 2px 8px;
+  background-color: #f5cd62;
+}
+
+/* La page */
+* {
+  box-sizing: border-box;
+}
+
+body {
   margin: 0;
-  padding: 1rem;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+  color: #352419;
+  background-color: #fbf7ef;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+header {
+  padding: 16px;
+  background-color: #593723;
+  color: white;
+}
+
+nav a {
+  display: inline-block;
+  margin-right: 12px;
+  color: white;
+}
+
+main {
+  display: grid;
+  gap: 12px;
+  max-width: 1280px;
+  margin: auto;
+  padding: 12px;
+}
+
+main section {
+  min-width: 0;
+  padding: 16px;
+  background-color: white;
+  border: 1px solid #9c7857;
+  border-radius: 10px;
+}
+
+footer {
+  padding: 16px;
+  text-align: center;
+}
+
+/* Le résumé du stock est juste après son titre */
+#stock-title + div {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+#stock-title + div > div {
+  padding: 12px;
+  background-color: #f2e5d3;
+  border-radius: 8px;
+}
+
+#reference-count, #unit-count, #stock-value {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+/* Les commandes de l'inventaire */
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #9c7857;
+  border-radius: 6px;
+  background-color: white;
+  font: inherit;
+}
+
+#add-plant {
+  background-color: #593723;
+  color: white;
+}
+
+form button, article button, #show-more, #inventory-status {
+  margin-top: 12px;
+}
+
+/* Les filtres et le formulaire */
+.filters, .form-fields {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #9c7857;
+  border-radius: 6px;
+  font: inherit;
+}
+
+#plant-dialog {
+  width: 90%;
+  max-width: 600px;
+  max-height: 90%;
+  padding: 16px;
+  border: 1px solid #9c7857;
+  border-radius: 10px;
+  color: #352419;
+  background-color: #f2e5d3;
 }
 
 #plant-dialog::backdrop {
-  background: rgb(0 0 0 / 45%);
+  background-color: rgba(0, 0, 0, 0.45);
 }
 
 .field-error {
   display: block;
   color: #8b3024;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Tablette */
+@media (min-width: 768px) {
+  .plant-grid, .form-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filters, #stock-title + div {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+/* Ordinateur */
+@media (min-width: 1024px) {
+  .plant-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  main {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+  }
+
+  .inventory {
+    grid-column: span 2;
+  }
 }
