@@ -1,7 +1,7 @@
 import { fetchPlants, findCity, fetchWeather } from './api.js';
 import { plants, setPlants, addPlant, updatePlant, removePlant } from './state.js';
-import { readInventory, saveInventory, readSaved } from './storage.js';
-import { fillCategories, afficherPlantes } from './ui.js';
+import { readInventory, saveInventory, readSaved, saveValue } from './storage.js';
+import { fillCategories, afficherPlantes, confirmDelete } from './ui.js';
 
 const plantList = document.querySelector('#plant-list');
 const inventoryStatus = document.querySelector('#inventory-status');
@@ -134,7 +134,7 @@ async function loadPlants() {
 }
 
 function showPlants() {
-  afficherPlantes(findPlants(), limit, openForm, deletePlant);
+  afficherPlantes(findPlants(), limit);
 }
 
 function showNewPlant(plant) {
@@ -149,7 +149,7 @@ function showNewPlant(plant) {
     limit = Math.max(pageSize, index + 1);
   }
 
-  afficherPlantes(results, limit, openForm, deletePlant);
+  afficherPlantes(results, limit);
   const heading = plantList.children[index]?.querySelector('h3');
 
   if (heading) {
@@ -291,6 +291,27 @@ function savePlant(event) {
   }
 }
 
+plantList.addEventListener('click', event => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) {
+    return;
+  }
+
+  const plant = plants.find(item => String(item.id) === button.dataset.id);
+  if (!plant) {
+    return;
+  }
+
+  const action = button.dataset.action;
+  if (action === 'modifier') {
+    openForm(plant);
+  } else if (action === 'supprimer') {
+    confirmDelete(plant, button);
+  } else if (action === 'confirmer') {
+    deletePlant(plant);
+  }
+});
+
 searchInput.addEventListener('input', resetList);
 categoryFilter.addEventListener('change', resetList);
 sortSelect.addEventListener('change', resetList);
@@ -309,6 +330,7 @@ form.addEventListener('submit', savePlant);
 const weatherForm = document.querySelector('#weather-form');
 const cityInput = document.querySelector('#city');
 const weatherStatus = document.querySelector('#weather-status');
+const weatherButton = weatherForm.querySelector('button');
 
 cityInput.value = readSaved('floradesk.city') || '';
 
@@ -327,6 +349,10 @@ function wateringTip(temperature, precipitation) {
 async function showWeather(event) {
   event.preventDefault();
 
+  if (weatherButton.disabled) {
+    return;
+  }
+
   const name = cityInput.value.trim();
 
   if (name === '') {
@@ -334,22 +360,49 @@ async function showWeather(event) {
     return;
   }
 
+  weatherButton.disabled = true;
+  weatherStatus.textContent = 'Recherche de la ville…';
+
   try {
     const city = await findCity(name);
 
     if (!city) {
-      weatherStatus.textContent = 'Ville introuvable au Maroc.';
+      weatherStatus.textContent = 'Ville introuvable au Maroc. Vérifiez le nom saisi.';
       return;
     }
 
+    const citySaved = saveValue('floradesk.city', city.name);
+    let place = city.name;
+    if (city.country) {
+      place += ', ' + city.country;
+    }
+    weatherStatus.textContent = 'Chargement de la météo…';
     const data = await fetchWeather(city);
-    const temperature = data.current.temperature_2m;
-    const precipitation = data.current.precipitation;
-    const tip = wateringTip(temperature, precipitation);
+    const current = data.current || {};
+    const temperature = current.temperature_2m;
+    const wind = current.wind_speed_10m;
+    const precipitation = current.precipitation;
 
-    weatherStatus.textContent = `${city.name} : ${temperature} °C. ${tip}`;
+    if (!Number.isFinite(temperature) || !Number.isFinite(wind)) {
+      weatherStatus.textContent = 'Température ou vent indisponible pour cette ville. Réessayez.';
+      return;
+    }
+
+    let precipitationText = 'Précipitations indisponibles';
+
+    if (Number.isFinite(precipitation)) {
+      precipitationText = 'Précipitations récentes : ' + precipitation.toLocaleString('fr-MA') + ' mm';
+    }
+
+    const tip = wateringTip(temperature, precipitation);
+    weatherStatus.textContent = `${place} · ${temperature} °C · Vent : ${wind} km/h · ${precipitationText}. ${tip}`;
+    if (!citySaved) {
+      weatherStatus.textContent += ' La ville ne sera pas mémorisée sur ce navigateur.';
+    }
   } catch {
-    weatherStatus.textContent = 'Impossible de charger la météo.';
+    weatherStatus.textContent = 'Impossible de charger la météo. Réessayez.';
+  } finally {
+    weatherButton.disabled = false;
   }
 }
 

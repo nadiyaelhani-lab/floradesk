@@ -12,27 +12,22 @@ const numberFormat = new Intl.NumberFormat('fr-MA', {
   maximumFractionDigits: 2
 });
 
-function createText(tag, value) {
-  const element = document.createElement(tag);
-  element.textContent = value;
-  return element;
-}
-
-function createButton(label) {
-  const button = createText('button', label);
-  button.type = 'button';
-  return button;
-}
-
+// Afficher les totaux de tout l’inventaire.
 function showTotals() {
-  const quantity = plants.reduce((total, plant) => total + plant.quantity, 0);
-  const value = plants.reduce((total, plant) => total + plant.quantity * plant.price, 0);
+  let quantity = 0;
+  let value = 0;
+
+  for (const plant of plants) {
+    quantity += plant.quantity;
+    value += plant.quantity * plant.price;
+  }
 
   referenceCount.textContent = numberFormat.format(plants.length);
   unitCount.textContent = numberFormat.format(quantity);
   stockValue.textContent = numberFormat.format(value);
 }
 
+// Remplir le filtre avec les catégories présentes dans l’inventaire.
 export function fillCategories() {
   const selected = categoryFilter.value;
   const categories = [];
@@ -43,10 +38,19 @@ export function fillCategories() {
     }
   }
 
-  categoryFilter.replaceChildren(new Option('Toutes les catégories', ''));
+  categories.sort();
+  categoryFilter.replaceChildren();
 
-  for (const category of categories.sort()) {
-    categoryFilter.add(new Option(category, category));
+  const allCategories = document.createElement('option');
+  allCategories.value = '';
+  allCategories.textContent = 'Toutes les catégories';
+  categoryFilter.appendChild(allCategories);
+
+  for (const category of categories) {
+    const option = document.createElement('option');
+    option.value = category;
+    option.textContent = category;
+    categoryFilter.appendChild(option);
   }
 
   if (categories.includes(selected)) {
@@ -54,51 +58,71 @@ export function fillCategories() {
   }
 }
 
-export function afficherPlantes(results, limit, onEdit, onDelete) {
+// Créer et afficher la carte d’une plante.
+function afficherPlante(plant) {
+  const card = document.createElement('article');
+
+  if (plant.image) {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.addEventListener('error', () => image.remove());
+    image.src = plant.image;
+    card.appendChild(image);
+  }
+
+  const titre = document.createElement('h3');
+  titre.textContent = plant.name;
+
+  const category = document.createElement('p');
+  category.textContent = plant.category;
+  category.className = 'category-tag';
+
+  const details = document.createElement('p');
+  const quantity = numberFormat.format(plant.quantity);
+  const price = numberFormat.format(plant.price);
+  details.textContent = `${quantity} en stock · ${price} DH`;
+
+  card.append(titre, category, details);
+
+  if (plant.quantity <= 5) {
+    const badge = document.createElement('p');
+    badge.textContent = 'Stock critique';
+    badge.className = 'badge';
+    card.appendChild(badge);
+  }
+
+  const editButton = document.createElement('button');
+  editButton.type = 'button';
+  editButton.textContent = 'Modifier';
+  editButton.dataset.action = 'modifier';
+  editButton.dataset.id = plant.id;
+  editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
+
+  const deleteButton = document.createElement('button');
+  deleteButton.type = 'button';
+  deleteButton.textContent = 'Supprimer';
+  deleteButton.dataset.action = 'supprimer';
+  deleteButton.dataset.id = plant.id;
+  deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
+
+  card.append(editButton, deleteButton);
+  plantList.appendChild(card);
+}
+
+// Afficher les résultats de la recherche, dans la limite demandée.
+export function afficherPlantes(results, limit) {
   const visible = results.slice(0, limit);
   plantList.replaceChildren();
 
-  visible.forEach(plant => {
-    const card = document.createElement('article');
-    if (plant.image) {
-      const image = document.createElement('img');
-      image.alt = '';
-      image.addEventListener('error', () => image.remove());
-      image.src = plant.image;
-      card.append(image);
-    }
+  for (const plant of visible) {
+    afficherPlante(plant);
+  }
 
-    const category = createText('p', plant.category);
-    category.className = 'category-tag';
+  moreButton.hidden = visible.length === results.length;
 
-    card.append(
-      createText('h3', plant.name),
-      category,
-      createText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
-    );
-
-    if (plant.quantity <= 5) {
-      const badge = createText('p', 'Stock critique');
-      badge.className = 'badge';
-      card.append(badge);
-    }
-
-    const editButton = createButton('Modifier');
-    editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
-    editButton.addEventListener('click', () => onEdit(plant));
-    const deleteButton = createButton('Supprimer');
-    deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
-    deleteButton.addEventListener('click', () => confirmDelete(plant, card, deleteButton, onDelete));
-    card.append(editButton, deleteButton);
-
-    plantList.appendChild(card);
-  });
-  // Cacher « Voir plus » quand toutes les plantes trouvées sont affichées.
-  moreButton.hidden = limit >= results.length;
-
-  if (!plants.length) {
+  if (plants.length === 0) {
     inventoryStatus.textContent = 'L’inventaire est vide.';
-  } else if (!results.length) {
+  } else if (results.length === 0) {
     inventoryStatus.textContent = 'Aucune plante ne correspond à votre recherche.';
   } else {
     inventoryStatus.textContent = `${visible.length} sur ${results.length} résultats · ${plants.length} plantes au total`;
@@ -107,24 +131,34 @@ export function afficherPlantes(results, limit, onEdit, onDelete) {
   showTotals();
 }
 
-function confirmDelete(plant, card, deleteButton, onDelete) {
+// Demander confirmation dans la carte avant de supprimer.
+export function confirmDelete(plant, deleteButton) {
+  const card = deleteButton.closest('article');
   const question = `Supprimer ${plant.name} de l’inventaire ?`;
   const confirmation = document.createElement('div');
   confirmation.setAttribute('role', 'group');
   confirmation.setAttribute('aria-label', question);
 
-  const confirmButton = createButton('Confirmer');
-  confirmButton.addEventListener('click', () => onDelete(plant));
+  const message = document.createElement('p');
+  message.textContent = question;
 
-  const keepButton = createButton('Annuler');
+  const confirmButton = document.createElement('button');
+  confirmButton.type = 'button';
+  confirmButton.textContent = 'Confirmer';
+  confirmButton.dataset.action = 'confirmer';
+  confirmButton.dataset.id = plant.id;
+
+  const keepButton = document.createElement('button');
+  keepButton.type = 'button';
+  keepButton.textContent = 'Annuler';
   keepButton.addEventListener('click', () => {
     confirmation.remove();
     deleteButton.hidden = false;
     deleteButton.focus();
   });
 
-  confirmation.append(createText('p', question), confirmButton, keepButton);
-  card.append(confirmation);
+  confirmation.append(message, confirmButton, keepButton);
+  card.appendChild(confirmation);
   deleteButton.hidden = true;
   keepButton.focus();
 }
