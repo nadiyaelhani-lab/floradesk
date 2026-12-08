@@ -47,7 +47,7 @@
       </form>
       <p id="weather-status" role="status"></p>
     </section>
-    
+
 
     <section class="inventory" aria-labelledby="inventory-title">
       <div class="section-heading">
@@ -59,10 +59,16 @@
           <label for="search">Rechercher</label>
           <input id="search" type="search" placeholder="Nom commun ou scientifique">
         </div>
+        
         <div>
           <label for="category-filter">Catégorie</label>
           <select id="category-filter">
             <option value="">Toutes les catégories</option>
+            <option>Arbre fruitier</option>
+            <option>Aromatique</option>
+            <option>Plante d'intérieur</option>
+            <option>Plante ornementale</option>
+            <option>Succulente</option>
           </select>
         </div>
         <div>
@@ -80,7 +86,6 @@
 
       <p id="inventory-status" role="status">Chargement de l’inventaire…</p>
       <div id="plant-list" class="plant-grid"></div>
-      <button id="show-more" type="button" hidden>Voir plus</button>
       <dialog id="plant-dialog" aria-labelledby="form-title">
         <form id="plant-form" class="plant-form" novalidate aria-labelledby="form-title">
           <h3 id="form-title">Ajouter une plante</h3>
