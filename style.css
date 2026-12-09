@@ -2,7 +2,7 @@
 .plant-grid {
   display: grid;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 12px
 }
 
 .plant-grid article {
@@ -10,7 +10,7 @@
   padding: 16px;
   border: 1px solid #9c7857;
   border-radius: 10px;
-  background-color: white;
+  background-color: white
 }
 
 .plant-grid img {
@@ -18,23 +18,23 @@
   width: 100%;
   height: 128px;
   margin-bottom: 8px;
-  object-fit: cover;
+  object-fit: cover
 }
 
 .category-tag {
   color: #593723;
-  font-weight: bold;
+  font-weight: bold
 }
 
 .badge {
   width: fit-content;
   padding: 2px 8px;
-  background-color: #f5cd62;
+  background-color: #f5cd62
 }
 
 /* La page */
 * {
-  box-sizing: border-box;
+  box-sizing: border-box
 }
 
 body {
@@ -42,23 +42,23 @@ body {
   font-family: Arial, sans-serif;
   line-height: 1.5;
   color: #352419;
-  background-color: #fbf7ef;
+  background-color: #fbf7ef
 }
 
 h1, h2, h3, p {
-  margin: 0;
+  margin: 0
 }
 
 header {
   padding: 16px;
   background-color: #593723;
-  color: white;
+  color: white
 }
 
 nav a {
   display: inline-block;
   margin-right: 12px;
-  color: white;
+  color: white
 }
 
 main {
@@ -66,7 +66,7 @@ main {
   gap: 12px;
   max-width: 1280px;
   margin: auto;
-  padding: 12px;
+  padding: 12px
 }
 
 main section {
@@ -74,30 +74,30 @@ main section {
   padding: 16px;
   background-color: white;
   border: 1px solid #9c7857;
-  border-radius: 10px;
+  border-radius: 10px
 }
 
 footer {
   padding: 16px;
-  text-align: center;
+  text-align: center
 }
 
 /* Le résumé du stock est juste après son titre */
 #stock-title + div {
   display: grid;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 12px
 }
 
 #stock-title + div > div {
   padding: 12px;
   background-color: #f2e5d3;
-  border-radius: 8px;
+  border-radius: 8px
 }
 
 #reference-count, #unit-count, #stock-value {
   font-size: 22px;
-  font-weight: bold;
+  font-weight: bold
 }
 
 /* Les commandes de l'inventaire */
@@ -106,7 +106,7 @@ footer {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 12px
 }
 
 button {
@@ -115,29 +115,29 @@ button {
   border: 1px solid #9c7857;
   border-radius: 6px;
   background-color: white;
-  font: inherit;
+  font: inherit
 }
 
 #add-plant {
   background-color: #593723;
-  color: white;
+  color: white
 }
 
 form button, article button, #inventory-status {
-  margin-top: 12px;
+  margin-top: 12px
 }
 
 /* Les filtres et le formulaire */
 .filters, .form-fields {
   display: grid;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 12px
 }
 
 label {
   display: block;
   margin-bottom: 4px;
-  font-weight: bold;
+  font-weight: bold
 }
 
 input, select {
@@ -146,7 +146,7 @@ input, select {
   padding: 8px;
   border: 1px solid #9c7857;
   border-radius: 6px;
-  font: inherit;
+  font: inherit
 }
 
 #plant-dialog {
@@ -157,46 +157,42 @@ input, select {
   border: 1px solid #9c7857;
   border-radius: 10px;
   color: #352419;
-  background-color: #f2e5d3;
+  background-color: #f2e5d3
 }
 
 #plant-dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.45);
+  background-color: rgba(0, 0, 0, 0.45)
 }
 
 .field-error {
   display: block;
-  color: #8b3024;
+  color: #8b3024
 }
 
-:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
-}
 
 /* Tablette */
 @media (min-width: 768px) {
   .plant-grid, .form-fields {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr
   }
 
   .filters, #stock-title + div {
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr
   }
 }
 
 /* Ordinateur */
 @media (min-width: 1024px) {
   .plant-grid {
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr
   }
 
   main {
     grid-template-columns: 3fr 2fr;
-    align-items: start;
+    align-items: start
   }
 
   .inventory {
-    grid-column: span 2;
+    grid-column: span 2
   }
 }
