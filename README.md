@@ -7,7 +7,7 @@ FloraDesk aide une pépinière à suivre son stock de plantes et à décider qua
 ## Fonctionnalités
 
 - Consulter le nombre de références, le total des unités et la valeur du stock en dirhams. Ces trois indicateurs se mettent à jour après chaque modification.
-- Rechercher une plante par nom commun ou scientifique, filtrer par catégorie et trier par nom, prix ou quantité. Le bouton « Voir plus » affiche la suite de l’inventaire.
+- Rechercher une plante par nom commun ou scientifique, filtrer par catégorie et trier par nom, prix ou quantité.
 - Ajouter ou modifier une plante avec le formulaire et confirmer sa suppression. Un badge « Stock critique » signale les plantes dont il reste cinq unités ou moins.
 - Rechercher une ville marocaine pour consulter sa température, le vent, les précipitations et un conseil d’arrosage.
 - Retrouver l’inventaire et la dernière ville après rechargement grâce à `localStorage`. La sauvegarde est propre au navigateur et à l’adresse utilisée.

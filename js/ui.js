@@ -5,126 +5,86 @@ const inventoryStatus = document.querySelector('#inventory-status');
 const referenceCount = document.querySelector('#reference-count');
 const unitCount = document.querySelector('#unit-count');
 const stockValue = document.querySelector('#stock-value');
-const categoryFilter = document.querySelector('#category-filter');
-const moreButton = document.querySelector('#show-more');
 
-const numberFormat = new Intl.NumberFormat('fr-MA', {
-  maximumFractionDigits: 2
-});
-
-function createText(tag, value) {
-  const element = document.createElement(tag);
-  element.textContent = value;
-  return element;
-}
-
-function createButton(label) {
-  const button = createText('button', label);
-  button.type = 'button';
-  return button;
-}
-
+// Afficher les totaux de tout l’inventaire.
 function showTotals() {
-  const quantity = plants.reduce((total, plant) => total + plant.quantity, 0);
-  const value = plants.reduce((total, plant) => total + plant.quantity * plant.price, 0);
-
-  referenceCount.textContent = numberFormat.format(plants.length);
-  unitCount.textContent = numberFormat.format(quantity);
-  stockValue.textContent = numberFormat.format(value);
-}
-
-export function fillCategories() {
-  const selected = categoryFilter.value;
-  const categories = [];
+  let quantity = 0;
+  let value = 0;
 
   for (const plant of plants) {
-    if (!categories.includes(plant.category)) {
-      categories.push(plant.category);
-    }
+    quantity += plant.quantity;
+    value += plant.quantity * plant.price;
   }
 
-  categoryFilter.replaceChildren(new Option('Toutes les catégories', ''));
-
-  for (const category of categories.sort()) {
-    categoryFilter.add(new Option(category, category));
-  }
-
-  if (categories.includes(selected)) {
-    categoryFilter.value = selected;
-  }
+  referenceCount.textContent = plants.length;
+  unitCount.textContent = quantity;
+  stockValue.textContent = value.toFixed(2);
 }
 
-export function afficherPlantes(results, limit, onEdit, onDelete) {
-  const visible = results.slice(0, limit);
+// Créer et afficher la carte d’une plante.
+function afficherPlante(plant) {
+  const card = document.createElement('article');
+
+  if (plant.image) {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.addEventListener('error', () => image.remove());
+    image.src = plant.image;
+    card.appendChild(image);
+  }
+
+  const titre = document.createElement('h3');
+  titre.textContent = plant.name;
+
+  const category = document.createElement('p');
+  category.textContent = plant.category;
+  category.className = 'category-tag';
+
+  const details = document.createElement('p');
+  const quantity = plant.quantity;
+  const price = plant.price.toFixed(2);
+  details.textContent = `${quantity} en stock · ${price} DH`;
+
+  card.append(titre, category, details);
+
+  if (plant.quantity <= 5) {
+    const badge = document.createElement('p');
+    badge.textContent = 'Stock critique';
+    badge.className = 'badge';
+    card.appendChild(badge);
+  }
+
+  const editButton = document.createElement('button');
+  editButton.type = 'button';
+  editButton.textContent = 'Modifier';
+  editButton.dataset.action = 'modifier';
+  editButton.dataset.id = plant.id;
+
+  const deleteButton = document.createElement('button');
+  deleteButton.type = 'button';
+  deleteButton.textContent = 'Supprimer';
+  deleteButton.dataset.action = 'supprimer';
+  deleteButton.dataset.id = plant.id;
+
+  card.append(editButton, deleteButton);
+  plantList.appendChild(card);
+}
+
+// Afficher les résultats de la recherche.
+export function afficherPlantes(results) {
   plantList.replaceChildren();
 
-  visible.forEach(plant => {
-    const card = document.createElement('article');
-    if (plant.image) {
-      const image = document.createElement('img');
-      image.alt = '';
-      image.addEventListener('error', () => image.remove());
-      image.src = plant.image;
-      card.append(image);
-    }
+  for (const plant of results) {
+    afficherPlante(plant);
+  }
 
-    const category = createText('p', plant.category);
-    category.className = 'category-tag';
-
-    card.append(
-      createText('h3', plant.name),
-      category,
-      createText('p', `${numberFormat.format(plant.quantity)} en stock · ${numberFormat.format(plant.price)} DH`)
-    );
-
-    if (plant.quantity <= 5) {
-      const badge = createText('p', 'Stock critique');
-      badge.className = 'badge';
-      card.append(badge);
-    }
-
-    const editButton = createButton('Modifier');
-    editButton.setAttribute('aria-label', `Modifier ${plant.name}`);
-    editButton.addEventListener('click', () => onEdit(plant));
-    const deleteButton = createButton('Supprimer');
-    deleteButton.setAttribute('aria-label', `Supprimer ${plant.name}`);
-    deleteButton.addEventListener('click', () => confirmDelete(plant, card, deleteButton, onDelete));
-    card.append(editButton, deleteButton);
-
-    plantList.appendChild(card);
-  });
-  // Cacher « Voir plus » quand toutes les plantes trouvées sont affichées.
-  moreButton.hidden = limit >= results.length;
-
-  if (!plants.length) {
+  if (plants.length === 0) {
     inventoryStatus.textContent = 'L’inventaire est vide.';
-  } else if (!results.length) {
+  } else if (results.length === 0) {
     inventoryStatus.textContent = 'Aucune plante ne correspond à votre recherche.';
   } else {
-    inventoryStatus.textContent = `${visible.length} sur ${results.length} résultats · ${plants.length} plantes au total`;
+    inventoryStatus.textContent = `${results.length} résultats · ${plants.length} plantes au total`;
   }
 
   showTotals();
-}
-
-function confirmDelete(plant, card, deleteButton, onDelete) {
-  const question = `Supprimer ${plant.name} de l’inventaire ?`;
-  const confirmation = document.createElement('div');
-  confirmation.setAttribute('role', 'group');
-  confirmation.setAttribute('aria-label', question);
-
-  const confirmButton = createButton('Confirmer');
-  confirmButton.addEventListener('click', () => onDelete(plant));
-
-  const keepButton = createButton('Annuler');
-  keepButton.addEventListener('click', () => {
-    confirmation.remove();
-    deleteButton.hidden = false;
-    deleteButton.focus();
-  });
-
-  confirmation.append(createText('p', question), confirmButton, keepButton);
-  card.append(confirmation);
-  deleteButton.hidden = true;
-  keepButton.focus();
 }
