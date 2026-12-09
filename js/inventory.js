@@ -4,7 +4,6 @@ import { readInventory, saveInventory } from './storage.js';
 import { afficherPlantes } from './ui.js';
 import { checkField, checkForm, clearErrors } from './validate.js';
 
-// Sélectionner les éléments HTML de l’inventaire
 const plantList = document.querySelector('#plant-list');
 const inventoryStatus = document.querySelector('#inventory-status');
 const searchInput = document.querySelector('#search');
@@ -12,15 +11,15 @@ const categoryFilter = document.querySelector('#category-filter');
 const sortSelect = document.querySelector('#sort');
 const form = document.querySelector('#plant-form');
 const fields = form.elements;
-const saveButton = form.querySelector('button[type="submit"]');
 const formTitle = document.querySelector('#form-title');
 const plantDialog = document.querySelector('#plant-dialog');
-const cancelButton = document.querySelector('#cancel-form');
+const saveButton = document.querySelector('#save-plant');
 const addButton = document.querySelector('#add-plant');
+const cancelButton = document.querySelector('#cancel-form');
 
-// Le formulaire utilise cet identifiant quand on modifie une plante.
 let editId = null;
 
+// Charger les plantes, puis afficher la liste.
 export async function loadPlants() {
   try {
     let list = readInventory();
@@ -30,73 +29,64 @@ export async function loadPlants() {
     setPlants(list);
     saveButton.disabled = false;
     showPlants();
-  } catch (error) {
+  } catch {
     saveButton.disabled = true;
     inventoryStatus.textContent = 'Impossible de charger l’inventaire. Rechargez la page pour réessayer.';
-    console.error(error);
   }
 }
 
-// Lire les filtres de la page et afficher les cartes.
 function getResults() {
   return findPlants(searchInput.value, categoryFilter.value, sortSelect.value);
 }
 
 function showPlants() {
-  if (!saveButton.disabled) {
-    afficherPlantes(getResults());
-  }
-}
-
-function showNewPlant(plant) {
-  let results = getResults();
-  if (!results.includes(plant)) {
-    searchInput.value = plant.name;
-    categoryFilter.value = '';
-    results = getResults();
-  }
+  if (saveButton.disabled) return;
+  const results = getResults();
   afficherPlantes(results);
-  const index = results.indexOf(plant);
-  const heading = plantList.children[index].querySelector('h3');
-  heading.tabIndex = -1;
-  heading.focus();
 }
 
-function clearForm() {
-  editId = null;
+// Bouton Ajouter
+function openAddForm() {
   form.reset();
   clearErrors(form);
+  editId = null;
   formTitle.textContent = 'Ajouter une plante';
+  plantDialog.showModal();
 }
 
-// Ajouter ou modifier une plante avec le même formulaire
-function openForm(plant) {
-  clearForm();
+// Bouton Modifier
+function openEditForm(plant) {
+  clearErrors(form);
+  editId = plant.id;
+  formTitle.textContent = 'Modifier ' + plant.name;
 
-  if (plant) {
-    editId = plant.id;
-    formTitle.textContent = `Modifier ${plant.name}`;
+  fields.name.value = plant.name;
+  fields.scientificName.value = plant.scientificName || '';
+  fields.category.value = plant.category;
+  fields.exposition.value = plant.exposition || '';
+  fields.watering.value = plant.watering || '';
+  fields.quantity.value = plant.quantity;
+  fields.price.value = plant.price;
+  fields.image.value = plant.image || '';
+  plantDialog.showModal();
+}
 
-    fields.name.value = plant.name;
-    fields.scientificName.value = plant.scientificName || '';
-    fields.category.value = plant.category;
-    fields.exposition.value = plant.exposition || '';
-    fields.watering.value = plant.watering || '';
-    fields.quantity.value = plant.quantity;
-    fields.price.value = plant.price;
-    fields.image.value = plant.image || '';
+// Chercher un numéro libre parmi les identifiants déjà utilisés.
+function newPlantId() {
+  const ids = [];
+  for (const plant of plants) {
+    ids.push(plant.id);
   }
 
-  plantDialog.showModal();
-  fields.name.focus();
+  let number = 1;
+  while (ids.includes('plante-' + number)) {
+    number++;
+  }
+  return 'plante-' + number;
 }
 
-function savePlant(event) {
-  event.preventDefault();
-
-  if (!checkForm(form)) return;
-
-  const plant = {
+function readPlant() {
+  return {
     id: editId,
     name: fields.name.value.trim(),
     scientificName: fields.scientificName.value.trim(),
@@ -104,59 +94,64 @@ function savePlant(event) {
     exposition: fields.exposition.value,
     watering: fields.watering.value,
     quantity: Number(fields.quantity.value),
-    price: Number(fields.price.value.replace(',', '.')),
+    price: Number(fields.price.value),
     image: fields.image.value.trim()
   };
-
-  plantDialog.close();
-  if (plant.id === null) {
-    plant.id = crypto.randomUUID();
-    addPlant(plant);
-    showNewPlant(plant);
-    inventoryStatus.textContent = plant.name + ' a été ajoutée.';
-  } else {
-    updatePlant(plant);
-    showPlants();
-    inventoryStatus.textContent = plant.name + ' a été modifiée.';
-    searchInput.focus();
-  }
-  saveInventory(plants);
 }
 
+// Bouton Enregistrer
+function savePlant(event) {
+  event.preventDefault();
+  if (!checkForm(form)) return;
+
+  const plant = readPlant();
+  if (editId === null) {
+    plant.id = newPlantId();
+    addPlant(plant);
+  } else {
+    updatePlant(plant);
+  }
+
+  saveInventory(plants);
+  plantDialog.close();
+  showPlants();
+  inventoryStatus.textContent = plant.name + ' a été enregistrée.';
+}
+
+// Bouton Supprimer
 function deletePlant(plant) {
   const confirmed = window.confirm('Supprimer ' + plant.name + ' de l’inventaire ?');
   if (!confirmed) return;
 
   removePlant(plant.id);
-  if (editId === plant.id) clearForm();
   saveInventory(plants);
   showPlants();
   inventoryStatus.textContent = plant.name + ' a été supprimée. ' + inventoryStatus.textContent;
-  searchInput.focus();
 }
 
-// Un clic sur une carte indique la plante et l’action choisies.
 function handlePlantClick(event) {
   const button = event.target.closest('button[data-action]');
   if (!button) return;
 
-  const plant = plants.find(item => String(item.id) === button.dataset.id);
-  if (!plant) return;
-
-  if (button.dataset.action === 'modifier') openForm(plant);
-  if (button.dataset.action === 'supprimer') deletePlant(plant);
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+  for (const plant of plants) {
+    if (String(plant.id) === id) {
+      if (action === 'modifier') openEditForm(plant);
+      if (action === 'supprimer') deletePlant(plant);
+      return;
+    }
+  }
 }
 
 export function setupInventory() {
-  plantList.addEventListener('click', handlePlantClick);
   searchInput.addEventListener('input', showPlants);
   categoryFilter.addEventListener('change', showPlants);
   sortSelect.addEventListener('change', showPlants);
+  plantList.addEventListener('click', handlePlantClick);
 
-  addButton.addEventListener('click', () => openForm());
+  addButton.addEventListener('click', openAddForm);
   cancelButton.addEventListener('click', () => plantDialog.close());
-  plantDialog.addEventListener('close', clearForm);
-
   form.addEventListener('input', event => checkField(event.target));
   form.addEventListener('submit', savePlant);
 }

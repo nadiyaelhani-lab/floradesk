@@ -57,7 +57,7 @@
       <div class="filters">
         <div>
           <label for="search">Rechercher</label>
-          <input id="search" type="search" placeholder="Nom commun ou scientifique">
+          <input id="search" type="search">
         </div>
         
         <div>
@@ -93,7 +93,7 @@
             <div>
               <label for="plant-name">Nom commun</label>
               <input id="plant-name" aria-describedby="plant-name-error" name="name" required>
-              <small id="plant-name-error" class="field-error" aria-live="polite"></small>
+              <small id="plant-name-error" class="field-error"></small>
             </div>
             <div><label for="scientific-name">Nom scientifique (facultatif)</label><input id="scientific-name" name="scientificName"></div>
             <div>
@@ -106,7 +106,7 @@
                 <option>Succulente</option>
                 <option>Plante ornementale</option>
               </select>
-              <small id="plant-category-error" class="field-error" aria-live="polite"></small>
+              <small id="plant-category-error" class="field-error"></small>
             </div>
             <div>
               <label for="exposition">Exposition</label>
@@ -117,7 +117,7 @@
                 <option>Ombre</option>
                 <option>Lumière indirecte</option>
               </select>
-              <small id="exposition-error" class="field-error" aria-live="polite"></small>
+              <small id="exposition-error" class="field-error"></small>
             </div>
             <div>
               <label for="watering">Arrosage</label>
@@ -129,21 +129,21 @@
             </div>
             <div>
               <label for="quantity">Quantité</label>
-              <input id="quantity" aria-describedby="quantity-error" name="quantity" inputmode="numeric" required>
-              <small id="quantity-error" class="field-error" aria-live="polite"></small>
+              <input id="quantity" aria-describedby="quantity-error" name="quantity" required>
+              <small id="quantity-error" class="field-error"></small>
             </div>
             <div>
               <label for="price">Prix unitaire (DH)</label>
               <input id="price" aria-describedby="price-error" name="price" inputmode="decimal" required>
-              <small id="price-error" class="field-error" aria-live="polite"></small>
+              <small id="price-error" class="field-error"></small>
             </div>
             <div>
               <label for="plant-image">URL de l’image (facultatif)</label>
               <input id="plant-image" aria-describedby="plant-image-error" name="image" type="url">
-              <small id="plant-image-error" class="field-error" aria-live="polite"></small>
+              <small id="plant-image-error" class="field-error"></small>
             </div>
           </div>
-          <button type="submit" disabled>Enregistrer</button>
+          <button id="save-plant" type="submit" disabled>Enregistrer</button>
           <button id="cancel-form" type="button">Annuler</button>
   
         </form>
